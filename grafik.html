@@ -941,11 +941,13 @@
       var mySeq = ++reqSeq;
       bulanAktif = bulanTahun;
       var cached = bacaCache(bulanTahun);
-      if (cached) { tampilkanHasil(cached); setSync('', false); }
+      if (document.body.classList.contains('n4-kunci') || document.body.classList.contains('gerbang')) { cached = null; kunciTampil(); }
+      else if (cached) { tampilkanHasil(cached); setSync('', false); }
       else { document.getElementById('content').innerHTML = '<div class="gcard sk"><div class="sk-l w40"></div><div class="sk-l w70"></div><div class="sk-b"></div></div><div class="gcard sk"><div class="sk-l w40"></div><div class="sk-l w70"></div><div class="sk-b"></div></div>'; setSync('', false); }
       google.script.run
         .withSuccessHandler(function (result) {
           if (mySeq !== reqSeq) return;
+          if (result && result.gerbang) { kunciTampil(); return; }
           if (!result.ok) {
             if (!cached) { renderError(result.message); return; }
             setSync('Gagal memperbarui: ' + (result.message || 'HP tidak dikenali') + ' (data tersimpan pukul ' + jamTeks(cached._savedAt) + ').', true, true);
@@ -960,7 +962,16 @@
           if (!cached) { renderError('Terjadi kesalahan: ' + (err && err.message)); return; }
           setSync('Tidak bisa terhubung ke server \u2014 menampilkan data tersimpan pukul ' + jamTeks(cached._savedAt) + '. Mungkin belum lengkap.', true, true);
         })
-        .getRiwayatAbsen(kode, deviceId, bulanTahun);
+        .getRiwayatAbsen(kode, deviceId, bulanTahun, true);
+    }
+
+    // Gerbang absen masuk: belum absen masuk hari ini -> grafik, rapor, dan perbandingan tidak ditampilkan.
+    function kunciTampil() {
+      lastResult = null; lapData = null; lapBulan = '';
+      try { document.getElementById('summaryGrid').innerHTML = ''; } catch (e) { }
+      try { document.getElementById('raporBox').innerHTML = ''; } catch (e) { }
+      document.getElementById('content').innerHTML = '<div style="text-align:center;padding:30px 16px;color:var(--rw-muted,#5B6475);font-weight:600;font-size:13.5px;line-height:1.5"><div style="font-size:30px;margin-bottom:6px">\uD83D\uDD12</div><b style="display:block;font-size:16px;color:var(--rw-ink,inherit);margin-bottom:4px">Absen masuk dulu ya</b>Menu ini terbuka setelah kamu absen masuk hari ini.</div>';
+      setSync('', false);
     }
 
     function renderError(msg) {
@@ -992,7 +1003,7 @@
       google.script.run
         .withSuccessHandler(function (res) { if (my !== lapSeq) return; lapData = (res && res.ok) ? res : null; renderRapor(); })
         .withFailureHandler(function () {})
-        .getLaporanGuru(kode, deviceId, bulan);
+        .getLaporanGuru(kode, deviceId, bulan, true);
     }
     function renderRapor() {
       var box = document.getElementById('raporBox');
@@ -1172,7 +1183,7 @@
         google.script.run
           .withSuccessHandler(function (res) { if (res && res.ok) { simpanCache(b, res); data[b] = res; gambar(); } berikut(); })
           .withFailureHandler(function () { berikut(); })
-          .getRiwayatAbsen(kode, deviceId, b);
+          .getRiwayatAbsen(kode, deviceId, b, true);
       })();
     }
     function renderBanding(bulan, data) {
