@@ -1008,12 +1008,15 @@
       var j = Math.floor(t / 60), s = t % 60;
       return j + ' j ' + (s < 10 ? '0' + s : s) + ' mnt';
     }
+    (function () { var st = document.createElement('style'); st.textContent = '.rw-time .tj.tp{display:block;white-space:normal;font-size:12.5px;line-height:1.25;margin-top:1px}'; document.head.appendChild(st); })();
+    function hariIniIso() { var n = new Date(); return n.getFullYear() + '-' + ('0' + (n.getMonth() + 1)).slice(-2) + '-' + ('0' + n.getDate()).slice(-2); }
+    function tanpaAbsen(row) { return !row.ket && !row.jamMasuk && !row.jamKeluar; }
     function badgeLabel(row) {
       if (row.ket) return KET_LABEL[row.ket] || row.ket;
       if (row.status === 'Sangat Terlambat') return 'Sangat terlambat';
       if (row.status === 'Terlambat') return ('Terlambat ' + telatSingkat(row.telatMenit)).replace(/\s+$/, '');
       if (row.status === 'Tepat Waktu') return 'Tepat waktu';
-      return 'Tanpa data';
+      return 'Alpa';
     }
     function iconStatus(k) {
       var p = k === 's-ok' ? '<path d="M5 12l5 5 9-10"/>'
@@ -1044,8 +1047,14 @@
         time = 'Tidak ada jam';
         sub = 'Surat/keterangan admin';
       } else {
-        time = '<span class="tj">' + jamPendek(row.jamMasuk) + '</span> <span class="tj">\u2013 ' + (row.jamKeluar ? jamPendek(row.jamKeluar) : 'belum pulang') + '</span>';
-        sub = shiftLabel ? 'Shift ' + shiftLabel : (row.jamMasuk || row.jamKeluar ? '' : 'Tanpa data absensi');
+        var lalu = row.tanggal !== hariIniIso();
+        if (tanpaAbsen(row)) {
+          time = 'Tidak absen masuk &amp; pulang';
+          sub = shiftLabel ? 'Shift ' + shiftLabel : 'Tanpa data absensi';
+        } else {
+          time = '<span class="tj">' + jamPendek(row.jamMasuk) + '</span> <span class="tj' + (!row.jamKeluar && lalu ? ' tp' : '') + '">\u2013 ' + (row.jamKeluar ? jamPendek(row.jamKeluar) : (lalu ? 'tidak absen pulang' : 'belum pulang')) + '</span>';
+          sub = shiftLabel ? 'Shift ' + shiftLabel : (row.jamMasuk || row.jamKeluar ? '' : 'Tanpa data absensi');
+        }
       }
       return '<div class="rw ' + k + '">' +
         '<div class="rw-date"><div class="rw-d">' + d.getDate() + '</div><div class="rw-h">' + HARI_SINGKAT[d.getDay()] + '</div></div>' +
