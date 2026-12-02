@@ -1283,6 +1283,7 @@ body.adm-terbatas [data-terbatas]{display:none!important}
 #viewAdmin .hub-seg{background:linear-gradient(rgba(255,255,255,.08),rgba(255,255,255,.08)),#0b0b0f}
 #viewAdmin .kl-seg{background:linear-gradient(rgba(255,255,255,.08),rgba(255,255,255,.08)),#1c1c24}
 }
+#viewAdmin .man-hapus{margin-top:22px;padding-top:16px;border-top:1px solid rgba(100,116,139,.25)}#viewAdmin .man-hapus b{font-size:15px}#viewAdmin .man-hs{font-size:12.5px;color:#64748b;font-weight:600;margin-top:3px;line-height:1.4}#btnManHapus{width:100%;margin-top:4px;padding:14px;border-radius:16px;background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;font-size:15.5px;font-weight:800;box-shadow:0 6px 16px rgba(185,28,28,.28)}#btnManHapus:disabled{opacity:.6}
 #viewAdmin .man-note{background:#e8efff;color:#1e3a8a;border-radius:14px;padding:11px 13px;font-size:12.5px;font-weight:600;line-height:1.45;margin-bottom:14px}
 #viewAdmin .man-info{border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700;margin:10px 0 0;background:#f1f5f9;color:#334155;line-height:1.45}
 #viewAdmin .man-info.w{background:#fef3c7;color:#b45309}#viewAdmin .man-info.e{background:#fee2e2;color:#b91c1c}
@@ -1542,6 +1543,14 @@ body.mode-admin #lnkLaptopOff{display:none!important}
       <label class="ket-chk"><input type="checkbox" id="manTimpa"> Ganti jam yang sudah ada</label>
       <button type="button" id="btnMan">Simpan Absen Manual</button>
       <div id="manStatus" class="status"></div>
+      <div class="man-hapus">
+        <b>Hapus jam</b>
+        <div class="man-hs">Pakai guru dan tanggal di atas. Dipakai kalau guru perlu absen ulang, misalnya setelah reset HP.</div>
+        <label class="ket-chk" style="margin:10px 0 0 !important"><input type="checkbox" id="manHapusM"> Hapus jam Masuk (jam Pulang ikut terhapus)</label>
+        <label class="ket-chk" style="margin:10px 0 12px !important"><input type="checkbox" id="manHapusP"> Hapus jam Pulang saja</label>
+        <button type="button" id="btnManHapus">Hapus Jam</button>
+        <div id="manHapusStatus" class="status"></div>
+      </div>
     </div>
       </div>
 
@@ -5104,11 +5113,39 @@ body.mode-admin #lnkLaptopOff{display:none!important}
   function buka() {
     $('manTgl').max = hariIni(); $('manTgl').value = hariIni();
     $('manStatus').className = 'status'; $('manStatus').textContent = '';
+    $('manHapusStatus').className = 'status'; $('manHapusStatus').textContent = '';
     isiGuru(); barisPin(); info();
   }
   $('manGuru').addEventListener('change', info);
   $('manTgl').addEventListener('change', info);
   $('btnMan').addEventListener('click', simpan);
+  function hapus() {
+    var sel = $('manGuru'), kode = sel.value, opt = sel.options[sel.selectedIndex];
+    var nama = opt ? (opt.getAttribute('data-nama') || opt.textContent) : '';
+    var tgl = $('manTgl').value, hm = $('manHapusM').checked, hp = $('manHapusP').checked;
+    var pin = $('manPin').value || window.__admPin || '';
+    var st = function (t, m) { setStatus('manHapusStatus', t, m); };
+    if (!kode) return st('err', 'Pilih nama guru dulu.');
+    if (!tgl) return st('err', 'Pilih tanggal dulu.');
+    if (!hm && !hp) return st('err', 'Centang jam Masuk dan/atau jam Pulang yang mau dihapus.');
+    if (!pin) return st('err', 'Isi PIN admin dulu.');
+    var id = getDeviceId(); if (!id) return st('err', 'Device ID tidak terdeteksi.');
+    var apa = hm ? 'jam Masuk dan Pulang' : 'jam Pulang';
+    if (!window.confirm('Hapus ' + apa + ' milik ' + nama + ' pada tanggal ' + tgl + '?\n\nJam yang dihapus tidak bisa dikembalikan dari aplikasi (jam lama tetap tercatat di Log Absen GPS).')) return;
+    var btn = $('btnManHapus'); btn.disabled = true; st('info', 'Menghapus...');
+    google.script.run.withSuccessHandler(function (r) {
+      btn.disabled = false;
+      if (!r || !r.ok) { var m = (r && r.message) || 'Gagal menghapus.'; st('err', m); pinDitolak(m); return; }
+      window.__admPin = pin; $('manPin').value = ''; barisPin();
+      st('ok', r.message);
+      $('manHapusM').checked = false; $('manHapusP').checked = false; info();
+    }).withFailureHandler(function () {
+      btn.disabled = false; st('err', 'Tidak terhubung ke server. Periksa internet lalu coba lagi.');
+    }).hapusAbsenManual(kode, nama, tgl, hm, hp, $('manCat').value.trim(), pin, id);
+  }
+  $('btnManHapus').addEventListener('click', hapus);
+  $('manHapusM').addEventListener('change', function () { if (this.checked) $('manHapusP').checked = true; });
+
   $('admPaneMan').addEventListener('click', function (e) {
     var b = e.target.closest('.man-now'); if (b) $(b.getAttribute('data-t')).value = jamSekarang();
   });
