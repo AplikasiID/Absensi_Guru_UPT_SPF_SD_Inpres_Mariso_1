@@ -3855,19 +3855,28 @@ body.mode-admin #lnkLaptopOff{display:none!important}
   function setBody(h) { $('rwaBody').innerHTML = h; }
   function kodePemanggil() { var v = ''; try { v = ($('guruSelect') && $('guruSelect').value) || localStorage.getItem('absensi_guru_terakhir') || ''; } catch (e) { } return v; }
   // Tombol hanya muncul untuk admin utama & Kepala Sekolah (dicek server per nama + HP).
-  var bolehKode = null, bolehSeq = 0;
+  var bolehKode = null, bolehSeq = 0, bolehCoba = 0;
+  function simpanBoleh(k, v) { try { localStorage.setItem('sm1_rwa_ok', JSON.stringify({ k: k, v: v, t: Date.now() })); } catch (e) { } }
+  function bacaBoleh(k) { try { var o = JSON.parse(localStorage.getItem('sm1_rwa_ok') || 'null'); if (o && o.k === k && o.v === true && Date.now() - o.t < 7 * 864e5) return true; } catch (e) { } return false; }
   function periksa() {
     var k = kodePemanggil(), id = ''; try { id = getDeviceId(); } catch (e) { }
     var b = $('rwaBuka'); if (!b) return;
-    if (!k || !id) { b.style.display = 'none'; return; }
-    if (bolehKode && bolehKode.k === k) { b.style.display = bolehKode.v ? '' : 'none'; return; }
-    b.style.display = 'none';
+    if (!k || !id) { return; }
+    // Tampilkan dulu dari hasil terakhir yang tersimpan (supaya tombol tidak hilang-timbul saat sinyal lambat),
+    // lalu cek ke server. Hanya jawaban "tidak boleh" dari server yang menyembunyikan tombol.
+    if (bolehKode && bolehKode.k === k) b.style.display = bolehKode.v ? '' : 'none';
+    else b.style.display = bacaBoleh(k) ? '' : 'none';
     var my = ++bolehSeq;
     google.script.run.withSuccessHandler(function (r) {
       if (my !== bolehSeq) return;
-      bolehKode = { k: k, v: !!(r && r.boleh) }; b.style.display = bolehKode.v ? '' : 'none';
+      if (!r || r.boleh === undefined) return;
+      bolehCoba = 0;
+      bolehKode = { k: k, v: !!r.boleh }; simpanBoleh(k, bolehKode.v);
+      b.style.display = bolehKode.v ? '' : 'none';
       if (!bolehKode.v) { daftar = null; tutup(); }
-    }).withFailureHandler(function () { }).cekAksesRiwayatAdmin(id, k);
+    }).withFailureHandler(function () {
+      if (my === bolehSeq && bolehCoba < 4) { bolehCoba++; setTimeout(periksa, 2500 * bolehCoba); }
+    }).cekAksesRiwayatAdmin(id, k);
   }
 
   function buka() {
@@ -3960,7 +3969,7 @@ body.mode-admin #lnkLaptopOff{display:none!important}
   var tCari = 0;
   (function () { var gs = $('guruSelect'); if (gs) gs.addEventListener('change', function () { daftar = null; kode = ''; periksa(); }); })();
   var nb = $('navAdmin'); if (nb) nb.addEventListener('click', periksa);
-  setTimeout(periksa, 1500); setTimeout(periksa, 4000);
+  periksa(); setTimeout(periksa, 1500); setTimeout(periksa, 4000);
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (t.closest && t.closest('#rwaBuka')) { e.preventDefault(); buka(); return; }
