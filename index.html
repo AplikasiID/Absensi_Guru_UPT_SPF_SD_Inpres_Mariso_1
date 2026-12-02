@@ -3824,6 +3824,37 @@ body.mode-admin #lnkLaptopOff{display:none!important}
 .rwa-pin{text-align:center;padding:30px 10px}
 .rwa-pin input{display:block;margin:12px auto;width:200px;border:0;border-radius:14px;background:var(--rc);color:inherit;padding:11px;text-align:center;font:700 16px system-ui,sans-serif}
 .rwa-pin button{border:0;border-radius:14px;background:#1d4ed8;color:#fff;font-weight:800;padding:11px 26px;font-size:14px;cursor:pointer}
+@media (min-width:1100px){
+#rwaSheet{top:40px;bottom:40px;max-width:1040px;width:calc(100% - 80px);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.rwa-hd{padding:16px 22px;font-size:18px;border-bottom:1px solid var(--rl);background:var(--rc)}
+.rwa-body{display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"s m" "l c";overflow:hidden;padding:0}
+.rwa-bar{display:contents}
+.rwa-bar input{grid-area:s;margin:14px 14px 8px;align-self:start}
+.rwa-bln{grid-area:m;justify-self:end;align-self:center;margin:14px 24px 0 0}
+.rwa-strip{grid-area:l;flex-direction:column;gap:2px;overflow-y:auto;overflow-x:hidden;margin:0;padding:0 8px 14px;scroll-snap-type:none;background:var(--rc);border-right:1px solid var(--rl)}
+.rwa-bar input{background:var(--rc)}
+.rwa-g{width:100%;display:grid;grid-template-columns:42px minmax(0,1fr);grid-template-rows:auto auto;column-gap:11px;row-gap:0;align-content:center;text-align:left;padding:8px 10px;border-radius:14px;opacity:1}
+.rwa-g .rwa-av{margin:0;width:42px;height:42px;font-size:14px;border-width:2px;grid-row:1 / 3;grid-column:1;align-self:center}
+.rwa-g b{grid-column:2;align-self:end}.rwa-g small{grid-column:2;align-self:start}
+.rwa-g.on{background:rgba(59,130,246,.14)}.rwa-g.on .rwa-av{outline:0}
+.rwa-g b{display:block;margin:0;min-height:0;font-size:13.5px;-webkit-line-clamp:1}
+.rwa-g small{display:block;font-size:11.5px;color:var(--rm);font-weight:600}
+.rwa-g:hover{background:rgba(100,116,139,.12)}
+.rwa-hint{display:none}
+#rwaIsi{grid-area:c;overflow-y:auto;padding:6px 24px 24px}
+.rwa-nm{font-size:18px}
+.rwa-sum{grid-template-columns:repeat(4,1fr);gap:12px;background:transparent;padding:0}
+.rwa-sum>div{background:var(--rc);border-radius:16px;padding:14px 16px;text-align:left}
+.rwa-sum b{font-size:26px}
+.rwa-tb{width:100%;border-collapse:collapse;background:var(--rc);border-radius:16px;overflow:hidden;font-size:13px}
+.rwa-tb th{text-align:left;font-size:11.5px;color:var(--rm);padding:10px 14px;background:rgba(100,116,139,.08);font-weight:800}
+.rwa-tb td{padding:9px 14px;border-top:1px solid var(--rl);font-weight:600}
+.rwa-tb .rwa-mu{color:var(--rm)}
+.rwa-tb .rwa-d{display:inline-block;width:34px;height:30px;line-height:30px;padding:0;font-size:14px}
+.rwa-tb .rwa-bd{display:inline-block}
+}
+.rwa-g small{display:none}
+@media (min-width:1100px){.rwa-g small{display:block}}
 </style>
 <div id="rwaOv" aria-hidden="true"><div id="rwaSheet" role="dialog" aria-label="Riwayat Absen Guru">
   <div class="rwa-hd"><span>Riwayat Absen Guru</span><button type="button" class="rwa-x" id="rwaTutup" aria-label="Tutup">&#10005;</button></div>
@@ -3836,6 +3867,7 @@ body.mode-admin #lnkLaptopOff{display:none!important}
   var WARNA = ['#3b6cf0', '#0d9488', '#7c3aed', '#ea580c', '#db2777', '#0891b2', '#65a30d', '#b45309'];
   var BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
   var HARI = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+  var HARIP = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
   var daftar = null, kode = '', bulan = '', bulanIni = '', seqD = 0, seqR = 0, hasilTerakhir = null;
   function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function warna(n) { var h = 0, t = String(n || ''); for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return WARNA[h % WARNA.length]; }
@@ -3907,7 +3939,7 @@ body.mode-admin #lnkLaptopOff{display:none!important}
   }
   function gambarRangka() {
     var strip = daftar.map(function (g) {
-      return '<button type="button" class="rwa-g' + (g.kode === kode ? ' on' : '') + '" data-k="' + esc(g.kode) + '">' + avatar(g) + '<b>' + esc(namaPendek(g.nama)) + '</b></button>';
+      return '<button type="button" class="rwa-g' + (g.kode === kode ? ' on' : '') + '" data-k="' + esc(g.kode) + '">' + avatar(g) + '<b>' + esc(namaPendek(g.nama)) + '</b><small>' + esc(g.jabatan || '') + '</small></button>';
     }).join('');
     setBody('<div class="rwa-bar"><input type="search" id="rwaCari" placeholder="Cari nama guru..." autocomplete="off" aria-label="Cari nama guru"><div class="rwa-bln"><button type="button" id="rwaPrev" aria-label="Bulan sebelumnya">&#8249;</button><span id="rwaBln"></span><button type="button" id="rwaNext" aria-label="Bulan berikutnya">&#8250;</button></div></div>' +
       '<div class="rwa-strip" id="rwaStrip">' + strip + '</div><div class="rwa-hint">&larr; geser untuk melihat guru lain &rarr;</div><div id="rwaIsi"></div>');
@@ -3955,7 +3987,34 @@ body.mode-admin #lnkLaptopOff{display:none!important}
     }
     return '<div class="rwa-li rwa-' + kelas + '"><div class="rwa-d">' + d.getDate() + '<small>' + HARI[d.getDay()] + '</small></div><div class="rwa-m"><b>' + waktu + '</b><span>' + sub + '</span></div><span class="rwa-bd">' + esc(label) + '</span></div>';
   }
+  var lastG = null, lastRes = null;
+  function barisTabel(r) {
+    var d = new Date(r.tanggal + 'T00:00:00'), kelas, label, m = '\u2013', p = '\u2013', ket = '';
+    var shift = r.shift ? ('Shift ' + (r.shift === 'P' ? 'Pagi' : r.shift === 'S' ? 'Siang' : 'Penuh')) : '';
+    var lalu = r.tanggal !== hariIniIso();
+    if (r.ket) { kelas = r.ket === 'A' ? 'al' : 'iz'; label = KET[r.ket] || r.ket; ket = 'Surat/keterangan admin'; }
+    else {
+      if (r.status === 'Sangat Terlambat') { kelas = 'lt'; label = 'Sangat terlambat'; }
+      else if (r.status === 'Terlambat') { kelas = 'lt'; label = 'Terlambat' + telat(r.telatMenit); }
+      else if (r.status === 'Tepat Waktu') { kelas = 'ok'; label = 'Tepat waktu'; }
+      else { kelas = 'al'; label = 'Alpa'; }
+      if (!r.jamMasuk && !r.jamKeluar) { ket = 'Tidak absen masuk &amp; pulang' + (shift ? ' \u00b7 ' + shift : ''); }
+      else {
+        m = esc(jam(r.jamMasuk)); p = r.jamKeluar ? esc(jam(r.jamKeluar)) : (lalu ? 'tidak absen pulang' : 'belum pulang');
+        ket = shift + (r.daring ? ' \u00b7 Daring' : '');
+      }
+    }
+    return '<tr class="rwa-' + kelas + '"><td><span class="rwa-d">' + d.getDate() + '</span></td><td>' + HARIP[d.getDay()] + '</td><td>' + m + '</td><td>' + p + '</td><td><span class="rwa-bd">' + esc(label) + '</span></td><td class="rwa-mu">' + ket + '</td></tr>';
+  }
   function gambarRiwayat(g, res) {
+    lastG = g; lastRes = res;
+    if (window.innerWidth >= 1100) {
+      var rr = res.ringkasan || {}, rw = (res.rows || []).slice().sort(function (a, b) { return a.tanggal < b.tanggal ? 1 : -1; });
+      $('rwaIsi').innerHTML = '<div class="rwa-nm">' + esc(g.nama) + '</div><div class="rwa-sub">' + esc(g.jabatan ? g.jabatan + ' \u00b7 ' : '') + esc(bulanLabel(bulan)) + '</div>' +
+        '<div class="rwa-sum"><div><b style="color:#16a34a">' + (rr.hadir || 0) + '</b><small>Hadir</small></div><div><b style="color:#d97706">' + (rr.terlambat || 0) + '</b><small>Terlambat</small></div><div><b style="color:#2563eb">' + (rr.izin || 0) + '</b><small>Izin</small></div><div><b style="color:#dc2626">' + (rr.alpa || 0) + '</b><small>Alpa</small></div></div>' +
+        (rw.length ? '<table class="rwa-tb"><thead><tr><th>Tgl</th><th>Hari</th><th>Masuk</th><th>Pulang</th><th>Status</th><th>Keterangan</th></tr></thead><tbody>' + rw.map(barisTabel).join('') + '</tbody></table>' : '<div class="rwa-st">Belum ada catatan absen bulan ini.</div>');
+      return;
+    }
     var r = res.ringkasan || {}, rows = (res.rows || []).slice().sort(function (a, b) { return a.tanggal < b.tanggal ? 1 : -1; });
     $('rwaIsi').innerHTML = '<div class="rwa-nm">' + esc(g.nama) + '</div><div class="rwa-sub">' + esc(g.jabatan ? g.jabatan + ' · ' : '') + esc(bulanLabel(bulan)) + '</div>' +
       '<div class="rwa-sum"><div><b style="color:#16a34a">' + (r.hadir || 0) + '</b><small>Hadir</small></div><div><b style="color:#d97706">' + (r.terlambat || 0) + '</b><small>Terlambat</small></div><div><b style="color:#2563eb">' + (r.izin || 0) + '</b><small>Izin</small></div><div><b style="color:#dc2626">' + (r.alpa || 0) + '</b><small>Alpa</small></div></div>' +
@@ -3966,7 +4025,8 @@ body.mode-admin #lnkLaptopOff{display:none!important}
     q = String(q || '').trim().toLowerCase(); if (!q || !daftar) return;
     for (var i = 0; i < daftar.length; i++) { if (daftar[i].nama.toLowerCase().indexOf(q) !== -1) { kode = daftar[i].kode; tandaiTerpilih(true); muatRiwayat(); return; } }
   }
-  var tCari = 0;
+  var tCari = 0, modeLebar = window.innerWidth >= 1100;
+  window.addEventListener('resize', function () { var w = window.innerWidth >= 1100; if (w !== modeLebar) { modeLebar = w; if (lastG && lastRes && $('rwaOv').classList.contains('on')) gambarRiwayat(lastG, lastRes); } });
   (function () { var gs = $('guruSelect'); if (gs) gs.addEventListener('change', function () { daftar = null; kode = ''; periksa(); }); })();
   var nb = $('navAdmin'); if (nb) nb.addEventListener('click', periksa);
   periksa(); setTimeout(periksa, 1500); setTimeout(periksa, 4000);
