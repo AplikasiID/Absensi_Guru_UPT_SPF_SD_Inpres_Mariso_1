@@ -1466,6 +1466,8 @@ body.mode-admin #lnkLaptopOff{display:none!important}
         <button type="button" class="adm-item" style="display:none" data-hub="1" onclick="window.admSub('rek')"><span class="adm-ic biru"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></span><span class="adm-tx"><b>Ringkasan Sekolah</b><small>Skor guru dan rekap bulanan</small></span><svg class="adm-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
         <button type="button" class="adm-item" style="display:none" onclick="window.admSub('lap')"><span class="adm-ic hijau"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><span class="adm-tx"><b>Verifikasi Laporan</b><small>Laporan mingguan guru</small></span><span class="adm-badge" id="badgeLap" style="display:none;"></span><svg class="adm-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
         <button type="button" class="adm-item" data-terbatas="1" style="display:none" onclick="window.location.href='pengaturan.html'"><span class="adm-ic kuning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span class="adm-tx"><b>Pengaturan</b><small>Mode absen, izin daring, pengumuman</small></span><svg class="adm-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button type="button" class="adm-item" id="rwaBuka" style="display:none"><span class="adm-ic biru"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="adm-tx"><b>Riwayat Absen Guru</b><small>Pilih guru, lihat semua riwayatnya</small></span><svg class="adm-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button type="button" class="adm-item" id="ujnBuka" style="display:none"><span class="adm-ic hijau"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M8 9l2 2 4-4"/></svg></span><span class="adm-tx"><b>Pantau Ujian Semester</b><small>Lihat ujian yang sedang berjalan</small></span></button>
       </div>
       </div>
 
@@ -1719,6 +1721,10 @@ body.mode-admin #lnkLaptopOff{display:none!important}
           <div id="panBox" style="display:none">
             <div class="pan-top"><div><b id="panTgl">-</b><small id="panLibur"></small></div><label class="pan-dt">Tanggal <input type="date" id="panDt"></label></div>
             <div class="pan-stat" id="panStat"></div>
+            <div class="pan-grid pan-ex" id="panEx" style="display:none">
+              <div class="pan-c"><h3>Kehadiran 7 hari terakhir</h3><small class="pan-sub">Persen guru hadir per hari</small><div id="panTren" class="pan-tren"></div></div>
+              <div class="pan-c"><h3>Perlu perhatian hari ini</h3><small class="pan-sub">Terlambat dan belum absen</small><div id="panPerhatian"></div></div>
+            </div>
             <div class="pan-grid"><div class="pan-c"><h3>Rekap per kelas</h3><small id="panBln" class="pan-sub"></small><div class="pan-tw"><table class="pan-t"><thead><tr><th>Kelas</th><th>Wali</th><th>Hari absen</th><th>% hadir</th><th>S</th><th>I</th><th>A</th><th>T</th><th>Jurnal</th></tr></thead><tbody id="panRek"></tbody></table></div></div>
             <div class="pan-c"><h3>Belum absen hari ini</h3><small class="pan-sub">Kelas dan guru yang belum mengisi</small><div id="panBelum"></div><a class="pan-wa" id="panWaAll" target="_blank" rel="noopener" href="#">Ingatkan semua lewat WhatsApp</a></div></div>
           </div>
@@ -3347,7 +3353,12 @@ body.mode-admin #lnkLaptopOff{display:none!important}
   };
   function pasangNavAdmin() { $('navAdmin').style.display = adaFlag() ? '' : 'none'; }
   $('navAbsen').addEventListener('click', function () { tampilTab('absen'); });
-  $('navAdmin').addEventListener('click', function () { tampilTab('admin'); window.admSub('menu'); });
+  $('navAdmin').addEventListener('click', function () {
+    // Sekali masukkan PIN saat menekan tab Admin; seluruh menu Admin lalu memakai PIN itu.
+    if (window.__admPin) { tampilTab('admin'); window.admSub('menu'); return; }
+    $('adminPinOverlay').classList.add('show');
+    setTimeout(function () { try { $('adminPinInput').focus(); } catch (e) { } }, 100);
+  });
   $('admBp').addEventListener('click', function () { window.admSub('menu'); });
   $('admKeluar').addEventListener('click', function (e) {
     e.preventDefault();
@@ -3415,6 +3426,7 @@ body.mode-admin #lnkLaptopOff{display:none!important}
           try { localStorage.setItem(KUNCI, '1'); localStorage.removeItem('absensi_admin_keluar'); } catch (e) { }
           window.__admPin = pin;
           tutup(); pasangNavAdmin(); tampilTab('admin'); window.admSub('menu');
+          try { if (window.matchMedia('(min-width:1100px)').matches && !window.__admTerbatas) window.admSub('pan'); } catch (e) { }
         } else $('adminPinMsg').textContent = (r && r.message) || 'PIN salah.';
       })
       .withFailureHandler(function () { btn.disabled = false; $('adminPinMsg').style.color = '#dc2626'; $('adminPinMsg').textContent = 'Tidak bisa terhubung. Coba lagi.'; })
@@ -3854,6 +3866,8 @@ body.mode-admin #lnkLaptopOff{display:none!important}
 }
 .rwa-g small{display:none}
 @media (min-width:1100px){.rwa-g small{display:block}}
+.rwa-ex{display:none}
+@media (min-width:1100px){.rwa-ex{display:flex;gap:8px;float:right;margin-top:2px}.rwa-ex button{border:1.5px solid var(--rb);background:transparent;color:var(--rb);font:800 12.5px inherit;font-family:inherit;border-radius:10px;padding:7px 14px;cursor:pointer}.rwa-ex button:hover{background:var(--rb);color:#fff}}
 </style>
 <div id="rwaOv" aria-hidden="true"><div id="rwaSheet" role="dialog" aria-label="Riwayat Absen Guru">
   <div class="rwa-hd"><span>Riwayat Absen Guru</span><button type="button" class="rwa-x" id="rwaTutup" aria-label="Tutup">&#10005;</button></div>
@@ -4005,11 +4019,36 @@ body.mode-admin #lnkLaptopOff{display:none!important}
     }
     return '<tr class="rwa-' + kelas + '"><td><span class="rwa-d">' + d.getDate() + '</span></td><td>' + HARIP[d.getDay()] + '</td><td>' + m + '</td><td>' + p + '</td><td><span class="rwa-bd">' + esc(label) + '</span></td><td class="rwa-mu">' + ket + '</td></tr>';
   }
+  // Ekspor riwayat guru terpilih (laptop): Excel (CSV, dibuka langsung oleh Excel) dan PDF (cetak -> Simpan sebagai PDF).
+  function dataEkspor() {
+    if (!lastG || !lastRes) return null;
+    var rw = (lastRes.rows || []).slice().sort(function (a, b) { return a.tanggal < b.tanggal ? -1 : 1; });
+    var tmp = document.createElement('table'); tmp.innerHTML = '<tbody>' + rw.map(barisTabel).join('') + '</tbody>';
+    var out = []; [].forEach.call(tmp.querySelectorAll('tr'), function (tr) { var c = tr.querySelectorAll('td'); out.push([rw[out.length].tanggal, c[1].textContent, c[2].textContent, c[3].textContent, c[4].textContent, c[5].textContent]); });
+    return { g: lastG, rr: lastRes.ringkasan || {}, baris: out };
+  }
+  function ekspor(jenis) {
+    var d = dataEkspor(); if (!d) return;
+    var judul = 'Riwayat Absen - ' + d.g.nama + ' - ' + bulanLabel(bulan), kepala = ['Tanggal', 'Hari', 'Masuk', 'Pulang', 'Status', 'Keterangan'];
+    if (jenis === 'xls') {
+      var q = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+      var csv = '\uFEFF' + [[judul]].concat([kepala], d.baris).map(function (r) { return r.map(q).join(';'); }).join('\r\n');
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      a.download = judul.replace(/[^\w\- ]+/g, '').replace(/\s+/g, '_') + '.csv'; document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500); return;
+    }
+    var w = window.open('', '_blank'); if (!w) { alert('Pop-up diblokir browser. Izinkan pop-up untuk situs ini lalu coba lagi.'); return; }
+    var r = d.rr;
+    w.document.write('<!doctype html><meta charset="utf-8"><title>' + esc(judul) + '</title><style>body{font:13px system-ui,sans-serif;margin:28px;color:#14213D}h1{font-size:18px;margin:0}p{margin:4px 0 14px;color:#475569}table{width:100%;border-collapse:collapse}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#eef2fb}</style>' +
+      '<h1>' + esc(d.g.nama) + '</h1><p>' + esc(d.g.jabatan || '') + ' \u00b7 ' + esc(bulanLabel(bulan)) + ' \u00b7 Hadir ' + (r.hadir || 0) + ', Terlambat ' + (r.terlambat || 0) + ', Izin ' + (r.izin || 0) + ', Alpa ' + (r.alpa || 0) + '</p>' +
+      '<table><thead><tr>' + kepala.map(function (k) { return '<th>' + k + '</th>'; }).join('') + '</tr></thead><tbody>' + d.baris.map(function (b) { return '<tr>' + b.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>');
+    w.document.close(); setTimeout(function () { try { w.focus(); w.print(); } catch (e) { } }, 350);
+  }
   function gambarRiwayat(g, res) {
     lastG = g; lastRes = res;
     if (window.innerWidth >= 1100) {
       var rr = res.ringkasan || {}, rw = (res.rows || []).slice().sort(function (a, b) { return a.tanggal < b.tanggal ? 1 : -1; });
-      $('rwaIsi').innerHTML = '<div class="rwa-nm">' + esc(g.nama) + '</div><div class="rwa-sub">' + esc(g.jabatan ? g.jabatan + ' \u00b7 ' : '') + esc(bulanLabel(bulan)) + '</div>' +
+      $('rwaIsi').innerHTML = '<div class="rwa-ex"><button type="button" id="rwaXls">Unduh Excel</button><button type="button" id="rwaPdf">PDF</button></div><div class="rwa-nm">' + esc(g.nama) + '</div><div class="rwa-sub">' + esc(g.jabatan ? g.jabatan + ' \u00b7 ' : '') + esc(bulanLabel(bulan)) + '</div>' +
         '<div class="rwa-sum"><div><b style="color:#16a34a">' + (rr.hadir || 0) + '</b><small>Hadir</small></div><div><b style="color:#d97706">' + (rr.terlambat || 0) + '</b><small>Terlambat</small></div><div><b style="color:#2563eb">' + (rr.izin || 0) + '</b><small>Izin</small></div><div><b style="color:#dc2626">' + (rr.alpa || 0) + '</b><small>Alpa</small></div></div>' +
         (rw.length ? '<table class="rwa-tb"><thead><tr><th>Tgl</th><th>Hari</th><th>Masuk</th><th>Pulang</th><th>Status</th><th>Keterangan</th></tr></thead><tbody>' + rw.map(barisTabel).join('') + '</tbody></table>' : '<div class="rwa-st">Belum ada catatan absen bulan ini.</div>');
       return;
@@ -4029,6 +4068,16 @@ body.mode-admin #lnkLaptopOff{display:none!important}
   (function () { var gs = $('guruSelect'); if (gs) gs.addEventListener('change', function () { daftar = null; kode = ''; periksa(); }); })();
   var nb = $('navAdmin'); if (nb) nb.addEventListener('click', periksa);
   periksa(); setTimeout(periksa, 1500); setTimeout(periksa, 4000);
+  // Tombol "Pantau Ujian Semester" mengikuti hak akses tombol Riwayat Absen Guru (admin utama & Kepala Sekolah).
+  (function () {
+    var rb = $('rwaBuka'), ub = $('ujnBuka'); if (!rb || !ub) return;
+    function ikut() { ub.style.display = rb.style.display === 'none' ? 'none' : ''; }
+    try { new MutationObserver(ikut).observe(rb, { attributes: true, attributeFilter: ['style'] }); } catch (e) { }
+    ub.addEventListener('click', function () {
+      var k = kodePemanggil(), id = ''; try { id = getDeviceId(); } catch (e) { }
+      if (!k) return; location.href = 'ujian.html?kode=' + encodeURIComponent(k) + '&dev=' + encodeURIComponent(id);
+    });
+  })();
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (t.closest && t.closest('#rwaBuka')) { e.preventDefault(); buka(); return; }
@@ -4036,6 +4085,8 @@ body.mode-admin #lnkLaptopOff{display:none!important}
     var g = t.closest && t.closest('.rwa-g'); if (g) { pilih(g.getAttribute('data-k')); return; }
     if (t.closest && t.closest('#rwaPrev')) { bulan = geser(bulan, -1); $('rwaBln').textContent = bulanLabel(bulan); $('rwaNext').disabled = bulan >= bulanIni; muatRiwayat(); return; }
     if (t.closest && t.closest('#rwaNext')) { if (bulan >= bulanIni) return; bulan = geser(bulan, 1); $('rwaBln').textContent = bulanLabel(bulan); $('rwaNext').disabled = bulan >= bulanIni; muatRiwayat(); return; }
+    if (t.closest && t.closest('#rwaXls')) { ekspor('xls'); return; }
+    if (t.closest && t.closest('#rwaPdf')) { ekspor('pdf'); return; }
     if (t.closest && t.closest('#rwaPinOk')) { var p = $('rwaPin'); if (p && p.value.trim()) muatDaftar(p.value.trim()); return; }
   });
   document.addEventListener('input', function (e) { if (e.target && e.target.id === 'rwaCari') { var v = e.target.value; clearTimeout(tCari); tCari = setTimeout(function () { cari(v); }, 350); } });
@@ -5230,6 +5281,25 @@ body.mode-admin #lnkLaptopOff{display:none!important}
   function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function lbl(t) { var p = t.split('-'); return HR[new Date(+p[0], +p[1] - 1, +p[2]).getDay()] + ', ' + (+p[2]) + ' ' + BLN[+p[1] - 1] + ' ' + p[0]; }
   function wa(teks) { return 'https://wa.me/?text=' + encodeURIComponent(teks); }
+  var HR3 = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+  function gambarEx(d) {
+    var ex = $('panEx'); if (!ex) return;
+    if (!d.tren || !d.tren.length) { ex.style.display = 'none'; return; }
+    ex.style.display = '';
+    $('panTren').innerHTML = '<div class="pan-bars">' + d.tren.map(function (x, i) {
+      var p = x.persen, dt = new Date(x.tanggal + 'T00:00:00'), akhir = i === d.tren.length - 1;
+      var lb = akhir && x.tanggal === d.hariIni ? 'Hari ini' : HR3[dt.getDay()];
+      return '<div class="pan-bc" title="' + esc(x.tanggal) + (p === null ? ' (libur)' : ' · ' + x.hadir + '/' + x.total + ' guru') + '"><em>' + (p === null ? '' : p + '%') + '</em><div class="pan-bw"><i class="' + (p === null ? 'lb' : '') + '" style="height:' + (p === null ? 6 : Math.max(4, p)) + '%"></i></div><span>' + lb + '</span></div>';
+    }).join('') + '</div>';
+    var g = d.guru, tgl = lbl(d.tanggal), hs = [];
+    (g.belum || []).forEach(function (x) {
+      hs.push('<div class="pan-b"><i>' + esc((x.nama || '?').split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join('').toUpperCase()) + '</i><div><b>' + esc(x.nama) + '</b><small>Belum absen masuk</small></div><a target="_blank" rel="noopener" href="' + wa('Assalamualaikum ' + x.nama + ', absen masuk ' + tgl + ' belum tercatat. Mohon segera absen. Terima kasih.') + '">Ingatkan</a></div>');
+    });
+    (g.telatList || []).forEach(function (x) {
+      hs.push('<div class="pan-b"><i>' + esc((x.nama || '?').split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join('').toUpperCase()) + '</i><div><b>' + esc(x.nama) + '</b><small>Masuk ' + esc(String(x.jam || '').slice(0, 5)) + ' \u00B7 terlambat ' + Math.round(x.menit) + ' mnt</small></div><span class="pan-tg">Terlambat</span></div>');
+    });
+    $('panPerhatian').innerHTML = hs.join('') || '<div class="pan-ok">\u2713 Semua guru sudah hadir tepat waktu.</div>';
+  }
   function gambar(d) {
     ada = true; $('panBox').style.display = ''; $('panPinRow').style.display = 'none';
     $('panTgl').textContent = lbl(d.tanggal); $('panLibur').textContent = d.libur ? ' \u00B7 ' + d.libur : '';
@@ -5237,6 +5307,7 @@ body.mode-admin #lnkLaptopOff{display:none!important}
     var g = d.guru, k = d.kelas;
     function st(v, l) { return '<div class="pan-s"><b>' + v + '</b><span>' + l + '</span></div>'; }
     $('panStat').innerHTML = st(g.hadir + '/' + g.total, 'Guru hadir') + st(g.terlambat, 'Terlambat') + st(k.sudahAbsen + '/' + k.total, 'Absen siswa terisi') + st(k.jurnal, 'Jurnal hari ini');
+    try { gambarEx(d); } catch (e) { }
     $('panBln').textContent = BLN[+d.bulan.split('-')[1] - 1] + ' ' + d.bulan.split('-')[0] + ' \u00B7 hari absen dan kehadiran siswa';
     $('panRek').innerHTML = d.rekap.map(function (r) {
       var p = r.persenHadir === null ? null : r.persenHadir;
