@@ -56,7 +56,14 @@ button { font-family: inherit; }
 .bn-credit { text-align: center; font-size: 11px; color: var(--muted); margin-top: 3px; }
 @media (prefers-color-scheme: dark) { .bnav a.on { background: #1E3A8A; color: #fff; } }
 @media (min-width: 769px) { .ban, .wrap { max-width: 640px; } .bnav { max-width: 616px; } }
+@media (min-width: 1100px) {
+  .wrap { max-width: 1000px; padding: 0 32px; margin-top: 22px; }
+  .ban .bt { display: none; }
+  .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+}
 </style>
+<link rel="stylesheet" href="desktop.css">
+<style>.bnav a.dsk-l{display:none}@media (min-width:1100px){.bnav a.dsk-l{display:flex}}</style>
 </head>
 <body>
 <div class="ban">
@@ -73,6 +80,8 @@ button { font-family: inherit; }
   <div class="bn-row">
     <a href="index.html" id="navAbsenLink"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></span>Absen</a>
     <a href="#" id="navRiwayatLink"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span>Riwayat</a>
+    <a href="laporan.html" id="dskLapLink" class="dsk-l"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span>Laporan</a>
+    <a href="kelas.html" id="dskKelLink" class="dsk-l"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg></span>Kelas</a>
     <a href="index.html#admin" id="navAdminLink" style="display:none;"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>Admin</a>
   </div>
   <div class="bn-credit">Dikembangkan oleh: Ade Irwansyah</div>
@@ -90,44 +99,53 @@ button { font-family: inherit; }
   try { if (ls('absensi_admin_ok') === '1') $('navAdminLink').style.display = ''; } catch (e) { }
   $('navAbsenLink').href = 'index.html';
   $('navRiwayatLink').href = 'riwayat.html' + enc;
+  $('dskLapLink').href = 'laporan.html' + enc; $('dskKelLink').href = 'kelas.html' + enc;
 
   var I = {
     lap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>',
     kls: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M5 20V9l7-5 7 5v11"/><path d="M10 20v-6h4v6"/></svg>',
     nil: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 16v-5M12 16V8M16 16v-3"/></svg>',
+    ujn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M8 9l2 2 4-4"/></svg>',
     pa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M9 8h6M9 12h4"/></svg>'
   };
+  function semLabel2() { var d = new Date(), y = d.getFullYear(); return d.getMonth() >= 6 ? 'Ganjil ' + y + '/' + (y + 1) : 'Genap ' + (y - 1) + '/' + y; }
   function tile(id, href, ikon, judul, ket, rev) {
     return '<a class="tl' + (rev ? ' rev' : '') + '" id="' + id + '" href="' + href + '"><span class="ic">' + ikon + '</span><span><b>' + judul + '</b><small>' + ket + '</small></span><i class="dot"></i></a>';
   }
   var st = { kelas: true, nilai: ls('sm1_nilai_ok') !== '0' };
   function gambar() {
     var h = '<div class="grid">'
-      + tile('tLap', 'laporan.html' + enc, I.lap, 'Laporan', 'Catatan & perangkat', false)
+      + tile('tPa', 'laporan.html' + enc, I.lap, 'Perangkat Ajar', 'Centang yang sudah disiapkan', false)
       + (st.kelas ? tile('tKls', 'kelas.html' + enc, I.kls, 'Kelas', 'Siswa & kegiatan kelas', false) : '')
       + (st.kelas && st.nilai ? tile('tNil', 'nilai.html' + enc, I.nil, 'Nilai &amp; Rapor', 'Input nilai siswa', false) : '')
-      + tile('tPa', 'laporan.html' + enc + '#standar', I.pa, 'Perangkat Ajar', 'Dokumen 8 standar', false)
+      + (st.kelas ? tile('tUjn', 'ujian.html' + enc, I.ujn, 'Ujian Semester', semLabel2(), false) : '')
+      + tile('tKeg', 'laporan.html' + enc + '#kegiatan', I.pa, 'Catatan Kegiatan', 'Tugas dinas, lomba, dll', false)
       + '</div>';
     $('isi').innerHTML = h;
+    try { $('dskKelLink').style.cssText = st.kelas ? '' : 'display:none'; } catch (e) { }
   }
   function kunci() {
     $('sub').textContent = 'Terbuka setelah absen masuk';
-    $('isi').innerHTML = '<div class="kunci"><div class="em">\ud83d\udd12</div><b>Absen masuk dulu ya</b><p>Menu Mengajar (Laporan, Kelas, Nilai &amp; Rapor, Perangkat Ajar) terbuka setelah kamu absen masuk hari ini.</p><a class="btn" href="index.html">Ke halaman Absen</a></div>';
+    $('isi').innerHTML = '<div class="kunci"><div class="em">\ud83d\udd12</div><b>Absen masuk dulu ya</b><p>Menu Mengajar (Perangkat Ajar, Kelas, Nilai &amp; Rapor, Catatan Kegiatan) terbuka setelah kamu absen masuk hari ini.</p><a class="btn" href="index.html">Ke halaman Absen</a></div>';
   }
   function pilihNama() {
     $('isi').innerHTML = '<div class="pilih">Nama guru belum dipilih. Kembali ke halaman Absen, pilih namamu, lalu buka lagi.<div style="margin-top:12px"><a class="btn" href="index.html">Ke halaman Absen</a></div></div>';
   }
   if (!kode) { pilihNama(); return; }
-  gambar(); // tampil cepat, lalu dicek status
   function aturKelas() {
     if (!window.KelasAkses) return;
     try { window.KelasAkses.cek(kode, dev, function (ok) { st.kelas = !!ok; if (!document.querySelector('.kunci')) gambar(); }); } catch (e) { }
   }
-  if (!(window.google && google.script && google.script.run)) { aturKelas(); return; }
+  // Kotak menu BARU ditampilkan setelah status absen diketahui (tidak sempat terlihat dulu lalu terkunci).
+  var selesai = false;
+  function buka() { if (selesai) return; selesai = true; gambar(); aturKelas(); }
+  if (!(window.google && google.script && google.script.run)) { buka(); return; }
+  setTimeout(buka, 8000); // koneksi sangat lambat: jangan menahan guru selamanya
   google.script.run.withSuccessHandler(function (s) {
+    if (selesai) return;
     var terkunci = !!(s && s.hariKerja === true && s.deviceCocok !== false && !s.sudahMasuk && !s.sudahKeluar && !s.ket);
-    if (terkunci) kunci(); else aturKelas();
-  }).withFailureHandler(function () { aturKelas(); }).getStatusHariIni(kode, dev);
+    if (terkunci) { selesai = true; kunci(); } else buka();
+  }).withFailureHandler(function () { buka(); }).getStatusHariIni(kode, dev);
 })();
 </script>
 <script src="nav4.js"></script>
