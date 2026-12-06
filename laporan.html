@@ -211,6 +211,19 @@ textarea.kg-in{resize:vertical;min-height:84px}
 .std-form .btn{min-height:48px;margin-top:10px}
 .sd-hint{font-size:12px;font-weight:600;color:var(--muted);margin-top:8px}
 @media (prefers-color-scheme: dark){.kg-chip.on{background:#3b6cf0;border-color:#3b6cf0}.kg-bd.w{background:rgba(239,68,68,.18);color:#FF8F86}.kg-ok{color:#5EE08A}.kg-ft a{color:#9DB7FF}.pj-b.dl{background:rgba(239,68,68,.18);color:#FF8F86}}
+@media (min-width:1100px){
+  html body:has(#paneAjar){--col:1100px}
+  #paneAjar:has(.pj-side){display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;align-items:start;max-width:none}
+  #paneAjar .pj-side{position:sticky;top:12px;display:grid;gap:12px}
+  #paneAjar .pj-side > *{margin:0}
+  #paneAjar .pj-side .pj-kirim{width:100%}
+  #paneAjar .pj-main{min-width:0}
+  #paneAjar .pj-main .pj-lnk{min-width:140px}
+}
+body.m-sendiri .seg { display: none; }
+body.m-ajar #segKeg, body.m-ajar #segStd { display: none; }
+.kembM { display: none; margin: 0 0 10px; } body.m-sendiri .kembM { display: block; }
+.kembM a { display: inline-block; background: var(--card); color: #1d4ed8; border-radius: 12px; padding: 8px 14px; font-weight: 800; font-size: 13px; text-decoration: none; box-shadow: 0 4px 12px rgba(30,58,138,.10); }
 </style>
 <link rel="stylesheet" href="desktop.css">
 </head>
@@ -222,7 +235,8 @@ textarea.kg-in{resize:vertical;min-height:84px}
 </div>
 
 <div class="wrap">
-  <div class="seg" id="seg" role="tablist"><button type="button" id="segAjar" class="on">Ajar</button><button type="button" id="segRiw">Riwayat</button><button type="button" id="segKeg">Kegiatan</button><button type="button" id="segStd">8 Standar</button></div>
+  <div class="kembM"><a href="mengajar.html" id="kembM">&larr; Mengajar</a></div>
+  <div class="seg" id="seg" role="tablist"><button type="button" id="segAjar" class="on">Semester ini</button><button type="button" id="segRiw">Riwayat</button><button type="button" id="segKeg">Kegiatan</button><button type="button" id="segStd">8 Standar</button></div>
   <div id="paneAjar"><div class="sk"></div></div>
   <div id="paneRiw" style="display:none"><div class="sk"></div></div>
   <div id="paneKeg" style="display:none"><div class="sk"></div></div>
@@ -314,7 +328,24 @@ textarea.kg-in{resize:vertical;min-height:84px}
         '<div class="st" id="ajSt"></div><div class="hint">' + (aj.bisaKirim ? 'Semua item perencanaan sudah lengkap.' : ('Tombol aktif setelah ' + wajib + ' item perencanaan tersimpan dengan tautan (sekarang ' + (aj.perencanaanSiap || 0) + ' dari ' + wajib + (adaRevItem ? ', dan item bertanda merah diperbaiki' : '') + ').')) + '</div>';
     } else html += '<div class="hint">Sudah lengkap, tidak bisa diubah lagi.</div>';
     box.innerHTML = html;
+    dskTata();
   }
+  // Laptop (>=1100px): ringkasan + tombol kirim di kolom kiri (tetap terlihat), daftar item di kanan. HP tidak berubah.
+  function dskTata() {
+    try {
+      if (!window.matchMedia || !window.matchMedia('(min-width:1100px)').matches) return;
+      var box = $('paneAjar'), kids = [].slice.call(box.children);
+      if (!kids.some(function (k) { return k.classList.contains('pj-sum'); })) return;
+      var side = document.createElement('aside'), main = document.createElement('div');
+      side.className = 'pj-side'; main.className = 'pj-main';
+      kids.forEach(function (k) {
+        var kiri = k.classList.contains('pj-sum') || k.classList.contains('pj-rev') || k.classList.contains('pj-ok') || k.classList.contains('pj-kirim') || k.id === 'ajSt' || k.classList.contains('hint');
+        (kiri ? side : main).appendChild(k);
+      });
+      box.appendChild(side); box.appendChild(main);
+    } catch (e) { }
+  }
+  try { var mqL = window.matchMedia('(min-width:1100px)'); var gantiMq = function () { if (aj) ajGambar(); }; if (mqL.addEventListener) mqL.addEventListener('change', gantiMq); } catch (e) { }
   // Gerbang absen masuk: kalau server menolak karena guru belum absen masuk, tampilkan layar yang jelas.
   function kosongHtml(r) {
     if (r && r.gerbang) return '<div class="empty"><div style="font-size:30px;margin-bottom:6px">🔒</div><b style="display:block;font-size:16px;color:var(--ink);margin-bottom:4px">Absen masuk dulu ya</b>Menu ini terbuka setelah kamu absen masuk hari ini.<br><a href="index.html" style="display:inline-block;margin-top:14px;padding:11px 22px;border-radius:14px;background:#1d4ed8;color:#fff;font-weight:800;text-decoration:none">Ke Beranda untuk Absen</a></div>';
@@ -328,7 +359,8 @@ textarea.kg-in{resize:vertical;min-height:84px}
     google.script.run
       .withSuccessHandler(function (r) {
         if (!r || !r.ok) { box.innerHTML = kosongHtml(r); ajMuat = false; return; }
-        aj = r; $('guruPill').textContent = r.nama.split(',')[0]; $('guruKelas').textContent = r.jabatan || '';
+        aj = r; try { localStorage.setItem('sm1_pa_tidak_' + kode, r.tidak ? '1' : '0'); } catch (e) { }
+        $('guruPill').textContent = r.nama.split(',')[0]; $('guruKelas').textContent = r.jabatan || '';
         ajDraft = {}; (r.items || []).forEach(function (it) { ajDraft[it.key] = { ada: !!it.ada, link: it.link || '', edit: false, need: false, busy: false, up: false, msg: '', msgJ: '' }; });
         ajGambar();
       })
@@ -876,7 +908,11 @@ textarea.kg-in{resize:vertical;min-height:84px}
       else if (d.ada) { d.ada = false; it.classList.remove('on'); }
     }
   });
-  ajTab({ '#riwayat': 'riw', '#kegiatan': 'keg', '#standar': 'std' }[location.hash] || 'ajar');
+  // Halaman dipisah: Perangkat Ajar (Semester ini + Riwayat), Catatan Kegiatan, dan 8 Standar masing-masing berdiri sendiri.
+  var awal = { '#riwayat': 'riw', '#kegiatan': 'keg', '#standar': 'std' }[location.hash] || 'ajar';
+  document.body.classList.add(awal === 'keg' || awal === 'std' ? 'm-sendiri' : 'm-ajar');
+  try { if (kode) $('kembM').href = 'mengajar.html?kode=' + encodeURIComponent(kode) + '&dev=' + encodeURIComponent(dev); } catch (e) { }
+  ajTab(awal);
 })();
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 </script>
