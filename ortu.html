@@ -87,6 +87,19 @@ input:focus { outline: none; border-color: var(--blue); }
 
 .nl { display:flex; gap:8px; align-items:flex-start; padding:9px 0; border-top:1px solid var(--line); font-size:13.5px; } .nl b { flex:1; font-weight:700; } .nl .v { font-weight:800; min-width:40px; text-align:right; } .nl small { display:block; color:var(--muted); font-weight:600; font-size:12px; line-height:1.4; margin-top:2px; font-style:normal; }
 .rsel { width:100%; min-height:44px; border:2px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); font-size:14px; font-weight:700; padding:0 10px; margin-bottom:8px; }
+/* Laptop (>=1100px): halaman lebih lebar, ringkasan di kiri dan riwayat di kanan. HP tidak berubah. */
+@media (min-width: 1100px) {
+  .app { max-width: 1120px; }
+  .ban { padding-left: 32px; padding-right: 32px; padding-bottom: 30px; }
+  .ban h1 { font-size: 28px; }
+  .bd { padding: 20px 0 0; }
+  #vData:not([hidden]) { display: grid; grid-template-columns: 390px minmax(0, 1fr); column-gap: 18px; align-items: start; }
+  #vData > #tdBox, #vData > .card:has(#rk), #vData > #cRapor { grid-column: 1; }
+  #vData > .card:has(#hist) { grid-column: 2; grid-row: 1 / span 3; }
+  #vData > .ft { grid-column: 1 / -1; }
+  #vMasuk, #vGagal { max-width: 480px; margin-left: auto; margin-right: auto; }
+  .hist li { padding: 12px 4px; }
+}
 @media print { @page { size: A4; margin: 0; } html, body { background:#fff !important; min-height:0 !important; } body > *:not(#cetak) { display:none !important; } #cetak { display:block !important; } #cetak .rp { page-break-after: always; } #cetak .rp:last-child { page-break-after: auto; } * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 </style>
 </head>
@@ -121,6 +134,7 @@ input:focus { outline: none; border-color: var(--blue); }
         <div class="mrow"><h2 id="rkJdl">Rekap</h2><div class="nav"><button type="button" id="bPrev" aria-label="Bulan sebelumnya">&#9664;</button><button type="button" id="bNext" aria-label="Bulan berikutnya">&#9654;</button></div></div>
         <div class="rk" id="rk"></div>
       </div>
+      <div class="card" id="cUjian" hidden><h2>Ujian Semester</h2><div id="ujIsi"></div></div>
       <div class="card" id="cRapor" hidden><h2>Nilai &amp; Rapor</h2><div id="rpIsi"></div></div>
       <div class="card"><h2>Riwayat per tanggal</h2><ul class="hist" id="hist"></ul></div>
       <div class="ft" id="ftSem"></div>
@@ -181,7 +195,7 @@ input:focus { outline: none; border-color: var(--blue); }
   function berhasil(r, token) {
     data = r; bulan = bulanAkhir();
     if (token) { simpan(token); try { history.replaceState(null, '', location.pathname + '?t=' + encodeURIComponent(token)); } catch (e) { } }
-    gambar(); tampil('vData'); TOK = token || baca(); muatRapor('');
+    gambar(); tampil('vData'); TOK = token || baca(); muatRapor(''); muatUjian();
   }
   function gagalLink(pesan) {
     hapus();
@@ -208,6 +222,24 @@ input:focus { outline: none; border-color: var(--blue); }
     return h;
   }
 
+  function semL(w) { var m = /^(\d{4})-(\d\d)/.exec(w || ''); if (!m) return ''; var y = +m[1], b = +m[2]; return b >= 7 ? 'Semester Ganjil ' + y + '/' + (y + 1) : 'Semester Genap ' + (y - 1) + '/' + y; }
+  function muatUjian() {
+    if (!TOK) return;
+    google.script.run.withSuccessHandler(function (r) {
+      var c = $('cUjian'), el = $('ujIsi'); if (!r || !r.ok || !r.ujian || !r.ujian.length) { c.hidden = true; return; }
+      c.hidden = false; var h = '';
+      var lab = { akan: 'Akan datang', berlangsung: 'Sedang dibuka', berjalan: 'Sedang dikerjakan', selesai: 'Sudah dikerjakan', terlewat: 'Tidak dikerjakan' };
+      var wrn = { akan: '#1d4ed8', berlangsung: '#d97706', berjalan: '#d97706', selesai: '#16a34a', terlewat: '#dc2626' };
+      r.ujian.forEach(function (u) {
+        var w = String(u.buka || '').replace(/^(\d{4})-(\d\d)-(\d\d) (\d\d:\d\d)$/, '$3/$2/$1 pukul $4');
+        h += '<div style="border:1.5px solid var(--line,#e6eaf2);border-radius:14px;padding:11px 12px;margin-top:9px"><div style="display:flex;justify-content:space-between;gap:8px"><b>' + esc(u.judul) + '</b><span style="font-size:11.5px;font-weight:800;color:' + wrn[u.status] + '">' + lab[u.status] + '</span></div><div class="hint" style="font-weight:800">' + semL(u.buka) + '</div><div class="hint">' + esc(u.mapel) + ' &middot; ' + w + ' &middot; ' + u.durasi + ' menit</div>';
+        if (u.nilai !== undefined) h += '<div style="display:flex;align-items:baseline;gap:8px;margin-top:6px"><span style="font-size:26px;font-weight:800;color:' + (u.tuntas ? '#16a34a' : '#dc2626') + '">' + u.nilai + '</span><span class="hint">Benar ' + u.benar + ' dari ' + u.total + ' soal &middot; KKM ' + u.kkm + ' &middot; ' + (u.tuntas ? 'Tuntas' : 'Belum tuntas') + '</span></div>';
+        else if (u.status === 'selesai') h += '<div class="hint" style="margin-top:6px">Nilai akan tampil setelah diumumkan guru.</div>';
+        h += '</div>';
+      });
+      el.innerHTML = h;
+    }).withFailureHandler(function () { }).ortuGetUjian(TOK);
+  }
   function muatRapor(sem) {
     if (!TOK) return;
     google.script.run.withSuccessHandler(function (r) {
