@@ -61,6 +61,8 @@ button { font-family: inherit; }
   .ban .bt { display: none; }
   .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 }
+.grp{grid-column:1/-1;font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.06em;margin:8px 4px 0}.grp:first-child{margin-top:0}
+@media (max-width:1099px){.grid{grid-template-columns:1fr;gap:8px}.tl{flex-direction:row;align-items:center;min-height:0;padding:12px 14px;border-radius:16px;gap:12px;box-shadow:0 4px 12px rgba(30,58,138,.08)}.tl .ic{width:38px;height:38px;border-radius:11px;flex:none}.tl .ic svg{width:21px;height:21px}.tl:after{content:"\203A";margin-left:auto;color:var(--muted);font-size:20px;font-weight:800}.tl .dot{top:50%;right:34px;margin-top:-5px}}
 </style>
 <link rel="stylesheet" href="desktop.css">
 <style>.bnav a.dsk-l{display:none}@media (min-width:1100px){.bnav a.dsk-l{display:flex}}</style>
@@ -102,6 +104,12 @@ button { font-family: inherit; }
   $('dskLapLink').href = 'laporan.html' + enc; $('dskKelLink').href = 'kelas.html' + enc;
 
   var I = {
+    jur: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+    abs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 3v3M15 3v3M8 13l3 3 5-6"/></svg>',
+    sis: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><path d="M16 5a3.5 3.5 0 0 1 0 6.5M18 14c2.2.7 3.5 2.7 3.5 6"/></svg>',
+    riw: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    ds: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
+    std: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
     lap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>',
     kls: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M5 20V9l7-5 7 5v11"/><path d="M10 20v-6h4v6"/></svg>',
     nil: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 16v-5M12 16V8M16 16v-3"/></svg>',
@@ -112,14 +120,17 @@ button { font-family: inherit; }
   function tile(id, href, ikon, judul, ket, rev) {
     return '<a class="tl' + (rev ? ' rev' : '') + '" id="' + id + '" href="' + href + '"><span class="ic">' + ikon + '</span><span><b>' + judul + '</b><small>' + ket + '</small></span><i class="dot"></i></a>';
   }
-  var st = { kelas: true, nilai: ls('sm1_nilai_ok') !== '0' };
+  var st = { kelas: true, nilai: ls('sm1_nilai_ok') !== '0', pa: ls('sm1_pa_tidak_' + kode) !== '1' };
+  var paUnknown = ls('sm1_pa_tidak_' + kode) === '';
   function gambar() {
-    var h = '<div class="grid">'
-      + tile('tPa', 'laporan.html' + enc, I.lap, 'Perangkat Ajar', 'Centang yang sudah disiapkan', false)
-      + (st.kelas ? tile('tKls', 'kelas.html' + enc, I.kls, 'Kelas', 'Siswa & kegiatan kelas', false) : '')
-      + (st.kelas && st.nilai ? tile('tNil', 'nilai.html' + enc, I.nil, 'Nilai &amp; Rapor', 'Input nilai siswa', false) : '')
-      + (st.kelas ? tile('tUjn', 'ujian.html' + enc, I.ujn, 'Ujian Semester', semLabel2(), false) : '')
+    var K = st.kelas, h = '<div class="grid">'
+      + (K ? '<div class="grp">HARIAN DI KELAS</div>' + tile('tJur', 'kelas.html' + enc + '#jur', I.jur, 'Jurnal Mengajar', 'Isi &amp; lihat jurnal per bulan', false) + tile('tAbs', 'kelas.html' + enc + '#abs', I.abs, 'Absen Siswa', 'Catat kehadiran siswa', false) : '')
+      + (K ? '<div class="grp">DATA KELAS</div>' + tile('tSis', 'kelas.html' + enc + '#sis', I.sis, 'Siswa', 'Daftar siswa kelas', false) + tile('tRiw', 'kelas.html' + enc + '#riw', I.riw, 'Riwayat Kelas', 'Jurnal &amp; absen siswa lalu', false) + tile('tDs', 'kelas.html' + enc + '#ds', I.ds, 'Dashboard Kelas', 'Ringkasan kehadiran &amp; jurnal', false) : '')
+      + (K ? '<div class="grp">PENILAIAN</div>' + (st.nilai ? tile('tNil', 'nilai.html' + enc, I.nil, 'Nilai &amp; Rapor', 'Input nilai, deskripsi, cetak rapor', false) : '') + tile('tUjn', 'ujian.html' + enc, I.ujn, 'Ujian Semester', semLabel2(), false) : '')
+      + '<div class="grp">ADMINISTRASI GURU</div>'
+      + (st.pa ? tile('tPa', 'laporan.html' + enc, I.lap, 'Perangkat Ajar', 'Centang yang sudah disiapkan', false) : '')
       + tile('tKeg', 'laporan.html' + enc + '#kegiatan', I.pa, 'Catatan Kegiatan', 'Tugas dinas, lomba, dll', false)
+      + tile('tStd', 'laporan.html' + enc + '#standar', I.std, '8 Standar', 'Dokumen &amp; bukti tiap standar', false)
       + '</div>';
     $('isi').innerHTML = h;
     try { $('dskKelLink').style.cssText = st.kelas ? '' : 'display:none'; } catch (e) { }
@@ -138,7 +149,15 @@ button { font-family: inherit; }
   }
   // Kotak menu BARU ditampilkan setelah status absen diketahui (tidak sempat terlihat dulu lalu terkunci).
   var selesai = false;
-  function buka() { if (selesai) return; selesai = true; gambar(); aturKelas(); }
+  function aturPA() {
+    if (!paUnknown) return; paUnknown = false;
+    try {
+      google.script.run.withSuccessHandler(function (r) {
+        if (!r || !r.ok) return; ls('sm1_pa_tidak_' + kode, r.tidak ? '1' : '0'); st.pa = !r.tidak; if (!document.querySelector('.kunci')) gambar();
+      }).withFailureHandler(function () { paUnknown = true; }).getPerangkatGuru(kode, dev);
+    } catch (e) { }
+  }
+  function buka() { if (selesai) return; selesai = true; gambar(); aturKelas(); aturPA(); }
   if (!(window.google && google.script && google.script.run)) { buka(); return; }
   setTimeout(buka, 8000); // koneksi sangat lambat: jangan menahan guru selamanya
   google.script.run.withSuccessHandler(function (s) {
