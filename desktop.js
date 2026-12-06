@@ -85,12 +85,25 @@
     var na = $('navAdmin'), bn = $('bnav');
     if (na && bn && window.admSub) {
       var box = document.createElement('div'); box.className = 'dsk-adm'; box.id = 'dskAdm';
-      var item = [['pan', 'Pantauan'], ['ds', 'Dashboard Siswa'], ['kl', 'Kelas & Siswa'], ['rek', 'Ringkasan Sekolah'], ['lap', 'Verifikasi Laporan'], ['aj', 'Perangkat Ajar'], ['dev', 'Perangkat Guru'], ['lp', 'Login di Laptop'], ['pengaturan', 'Pengaturan']];
-      box.innerHTML = item.map(function (x) { return '<button type="button" data-k="' + x[0] + '">' + x[1] + '</button>'; }).join('');
+      var grup = [
+        ['Absensi', [['pan', 'Pantauan'], ['man', 'Absen Manual'], ['rwa', 'Riwayat Absen Guru'], ['ujn', 'Pantau Ujian Semester']]],
+        ['Akademik', [['kl', 'Kelas & Siswa'], ['ds', 'Dashboard Siswa'], ['rek', 'Ringkasan Sekolah'], ['aj', 'Perangkat Ajar'], ['lap', 'Verifikasi Laporan']]],
+        ['Pengaturan', [['dev', 'Perangkat Guru'], ['lp', 'Login di Laptop'], ['pengaturan', 'Pengaturan']]]
+      ];
+      var item = []; grup.forEach(function (g) { g[1].forEach(function (x) { item.push(x); }); });
+      var tutupG = {}; try { tutupG = JSON.parse(localStorage.getItem('sm1_dsk_grup') || '{}') || {}; } catch (e) { }
+      box.innerHTML = grup.map(function (g) {
+        return '<div class="dsk-gh' + (tutupG[g[0]] ? ' tutup' : '') + '" data-g="' + g[0] + '"><span>' + g[0].toUpperCase() + '</span><i>\u25BE</i></div>' +
+          g[1].map(function (x) { return '<button type="button" data-k="' + x[0] + '" data-g="' + g[0] + '"' + (tutupG[g[0]] ? ' class="gt"' : '') + '>' + x[1] + '</button>'; }).join('');
+      }).join('');
       na.parentNode.insertBefore(box, na.nextSibling);
       box.addEventListener('click', function (e) {
+        var gh = e.target.closest('.dsk-gh');
+        if (gh) { var gn = gh.getAttribute('data-g'); tutupG[gn] = !tutupG[gn]; try { localStorage.setItem('sm1_dsk_grup', JSON.stringify(tutupG)); } catch (x) { } gh.classList.toggle('tutup', !!tutupG[gn]); [].forEach.call(box.querySelectorAll('button[data-g="' + gn + '"]'), function (b2) { b2.classList.toggle('gt', !!tutupG[gn]); }); return; }
         var b = e.target.closest('button'); if (!b) return; var k = b.getAttribute('data-k');
         if (k === 'pengaturan') k = 'pg';
+        if (k === 'rwa') { var rb = $('rwaBuka'); if (rb) rb.click(); return; }
+        if (k === 'ujn') { var ub = $('ujnBuka'); if (ub) ub.click(); return; }
         if (!document.body.classList.contains('mode-admin')) na.click();
         window.admSub(k);
       });
@@ -98,14 +111,48 @@
         var a = document.body.classList.contains('mode-admin') && na.style.display !== 'none';
         box.classList.toggle('on', a);
         var t = !!window.__admTerbatas;
-        [].forEach.call(box.children, function (b) { var k = b.getAttribute('data-k'); b.style.display = (t && (k === 'dev' || k === 'lp' || k === 'pengaturan')) ? 'none' : ''; });
-        var aktif = ''; ['Pan', 'Ds', 'Kl', 'Rek', 'Lap', 'Aj', 'Dev', 'Lp', 'Pg'].forEach(function (p) { var el = $('admPane' + p); if (el && el.classList.contains('on')) aktif = (p === 'Pg' ? 'pengaturan' : p.toLowerCase()); });
-        [].forEach.call(box.children, function (b) { b.classList.toggle('on', b.getAttribute('data-k') === aktif); });
+        [].forEach.call(box.querySelectorAll('button'), function (b) { var k = b.getAttribute('data-k'); b.style.display = (t && (k === 'dev' || k === 'lp' || k === 'pengaturan' || k === 'man')) ? 'none' : ''; if (k === 'rwa') { var rb = $('rwaBuka'); b.style.display = (rb && rb.style.display !== 'none') ? '' : 'none'; } if (k === 'ujn') { var rb2 = $('rwaBuka'); b.style.display = (rb2 && rb2.style.display !== 'none') ? '' : 'none'; } });
+        var aktif = ''; ['Pan', 'Ds', 'Kl', 'Rek', 'Lap', 'Aj', 'Man', 'Dev', 'Lp', 'Pg'].forEach(function (p) { var el = $('admPane' + p); if (el && el.classList.contains('on')) aktif = (p === 'Pg' ? 'pengaturan' : p.toLowerCase()); });
+        [].forEach.call(box.querySelectorAll('button'), function (b) { b.classList.toggle('on', b.getAttribute('data-k') === aktif); });
+        [].forEach.call(box.querySelectorAll('.dsk-gh'), function (h) { var gn = h.getAttribute('data-g'), ada2 = false; [].forEach.call(box.querySelectorAll('button[data-g="' + gn + '"]'), function (b) { if (b.style.display !== 'none') ada2 = true; }); h.style.display = ada2 ? '' : 'none'; });
       }
       new MutationObserver(sinkron).observe(document.body, { attributes: true, attributeFilter: ['class'], subtree: false });
       var pn = $('viewAdmin'); if (pn) new MutationObserver(sinkron).observe(pn, { attributes: true, subtree: true, attributeFilter: ['class'] });
       na.addEventListener('click', function () { setTimeout(function () { if (mq.matches && !window.__admTerbatas && window.__admPin) window.admSub('pan'); sinkron(); }, 30); });
       sinkron();
+      // Kolom cari menu di header Admin (laptop). Tekan "/" untuk mencari, Enter membuka hasil pertama, Esc menutup.
+      var gt = $('admGt');
+      if (gt && !$('dskCari')) {
+        var wrap = document.createElement('div'); wrap.className = 'dsk-cari'; wrap.id = 'dskCariBox';
+        wrap.innerHTML = '<input type="search" id="dskCari" placeholder="Cari menu\u2026  ( / )" autocomplete="off" aria-label="Cari menu admin"><div id="dskCariHasil" class="dsk-ch"></div>';
+        gt.appendChild(wrap);
+        var inp = $('dskCari'), hs = $('dskCariHasil');
+        function cocok(q) {
+          q = q.trim().toLowerCase(); var out = [];
+          if (!q) return out;
+          [].forEach.call(box.querySelectorAll('button'), function (b) { if (b.style.display !== 'none' && b.textContent.toLowerCase().indexOf(q) !== -1) out.push(b); });
+          return out;
+        }
+        function gambarHasil() {
+          var r = cocok(inp.value);
+          if (!inp.value.trim()) { hs.style.display = 'none'; hs.innerHTML = ''; return; }
+          hs.innerHTML = r.length ? r.map(function (b) { return '<button type="button" data-k="' + b.getAttribute('data-k') + '"><span>' + b.getAttribute('data-g') + '</span>' + b.textContent + '</button>'; }).join('') : '<div class="kosong">Menu tidak ditemukan</div>';
+          hs.style.display = 'block';
+        }
+        function buka(k) { inp.value = ''; gambarHasil(); inp.blur(); var t = box.querySelector('button[data-k="' + k + '"]'); if (t) t.click(); }
+        inp.addEventListener('input', gambarHasil);
+        inp.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') { var r = cocok(inp.value); if (r.length) buka(r[0].getAttribute('data-k')); }
+          if (e.key === 'Escape') { inp.value = ''; gambarHasil(); inp.blur(); }
+        });
+        hs.addEventListener('mousedown', function (e) { var b = e.target.closest('button'); if (b) { e.preventDefault(); buka(b.getAttribute('data-k')); } });
+        document.addEventListener('click', function (e) { if (!wrap.contains(e.target)) hs.style.display = 'none'; });
+        document.addEventListener('keydown', function (e) {
+          if (e.key !== '/' || !mq.matches || !document.body.classList.contains('mode-admin')) return;
+          var tg = e.target, tn = tg && tg.tagName; if (tn === 'INPUT' || tn === 'TEXTAREA' || tn === 'SELECT' || (tg && tg.isContentEditable)) return;
+          e.preventDefault(); inp.focus();
+        });
+      }
     }
   }
 
@@ -217,7 +264,11 @@
       if (D.kls && D.kls.tampil !== false) { siswa = 0; (D.kls.kelas || []).forEach(function (k) { if (k.saya) siswa += (k.jumlahSiswa || 0); }); }
       var ik = function (p) { return '<span class="dd-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg></span>'; };
       var st = function (ic, n, t) { return '<div class="dd-st">' + ik(ic) + '<div><b>' + esc(n) + '</b><span>' + t + '</span></div></div>'; };
-      var h = '<div class="dd-stats">' +
+      var st0 = D.st || {}, nm = (sel.options[sel.selectedIndex] && (sel.options[sel.selectedIndex].getAttribute('data-nama') || sel.options[sel.selectedIndex].text)) || '';
+      var sapa = (function () { var j = new Date().getHours(); return j < 11 ? 'Selamat pagi' : j < 15 ? 'Selamat siang' : j < 18 ? 'Selamat sore' : 'Selamat malam'; })();
+      var chip = st0.hariKerja === false ? 'Hari ini libur' : st0.ket ? 'Hari ini: ' + esc(st0.ket) : st0.sudahKeluar ? 'Sudah absen pulang ' + esc(String(st0.jamKeluar || '').slice(0, 5)) : st0.sudahMasuk ? 'Sudah absen masuk ' + esc(String(st0.jamMasuk || '').slice(0, 5)) : 'Belum absen hari ini';
+      var hero = '<div class="dd-hero"><small>' + sapa + (nm ? ', ' + esc(nm) : '') + '</small><div class="dd-clock" id="ddClock">' + new Date().toLocaleTimeString('id-ID') + '</div><span class="dd-chip">' + chip + '</span><span class="dd-chip dd-chip2">Absen hanya lewat HP</span></div>';
+      var h = hero + '<div class="dd-stats">' +
         st('<path d="M5 12l5 5L20 7"/>', (r.hadir || 0) + (r.terlambat || 0), 'Hari hadir bulan ini') +
         st('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6"/>', js.length, 'Jurnal bulan ini') +
         st('<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M16 5a3 3 0 010 6M18 15c2 .6 3 2.2 3 5"/>', siswa, 'Siswa di kelas saya') + '</div>';
@@ -225,18 +276,29 @@
       if (!hariIni.length) h += '<p class="dd-nol">Belum ada jurnal yang diisi hari ini.</p>';
       else hariIni.forEach(function (j) { h += '<div class="dd-row"><i>' + esc(String(j.kelas).replace(/\D/g, '') ? 'K' + String(j.kelas).replace(/\D/g, '') : 'K') + '</i><div><b>' + esc(j.kelas) + ' · ' + esc(j.mapel) + '</b><small>Jam ke-' + esc(j.jamKe) + ' · ' + esc(j.cara) + '</small></div><span class="dd-ok">Jurnal terisi</span></div>'; });
       h += '<a class="dd-btn" href="' + esc(lnkKelas) + '">Buka Jurnal Mengajar</a></div><div class="dd-side"><div class="dd-card"><h3>Riwayat absen saya</h3><p class="dd-sub">Bulan ini</p><div class="dd-chips"><span class="c1">Hadir ' + (r.hadir || 0) + '</span><span class="c2">Terlambat ' + (r.terlambat || 0) + '</span><span class="c4">Izin ' + (r.izin || 0) + '</span><span class="c3">Alpa ' + (r.alpa || 0) + '</span></div><a class="dd-btn" href="' + esc(lnkRiw) + '">Lihat riwayat lengkap</a></div>';
+      var tl = function (w, a1, b1) { return '<div class="dd-tl"><i style="background:' + w + '"></i><span>' + a1 + '</span><small>' + b1 + '</small></div>'; };
+      var jm = String(st0.jamMasuk || '').slice(0, 5), jk = String(st0.jamKeluar || '').slice(0, 5);
+      h += '<div class="dd-card"><h3>Hari ini</h3><p class="dd-sub">Catatan absen</p>' +
+        tl(st0.sudahMasuk ? '#16a34a' : '#cbd5e1', 'Absen masuk', st0.sudahMasuk ? esc(jm) : 'belum') +
+        tl(st0.sudahKeluar ? '#16a34a' : '#cbd5e1', 'Absen pulang', st0.sudahKeluar ? esc(jk) : 'belum') +
+        (hariIni.length ? tl('#3b82f6', 'Jurnal diisi', hariIni.length + ' kelas') : '') + '</div>';
+      var inf = (D.inf && D.inf.items) || [];
+      h += '<div class="dd-card"><h3>Pengumuman</h3><p class="dd-sub">Dari admin sekolah</p>' + (inf.length ? inf.slice(0, 3).map(function (x) { return '<div class="dd-an"><b>' + esc(x.judul) + '</b><span>' + esc(x.isi) + '</span></div>'; }).join('') : '<p class="dd-nol">Belum ada pengumuman.</p>') + '</div>';
       h += '</div></div>';
       box.innerHTML = h; box.style.display = '';
     }
     function muat() {
       var kode = sel.value, d = dev(); D = {};
       if (!kode || !d) { box.style.display = 'none'; return; }
-      var t = new Date(), bln = t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2), n = 3;
+      var t = new Date(), bln = t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2), n = 5;
       function sel1() { if (--n === 0 && sel.value === kode) gambar(); }
       panggil('getRiwayatAbsen', [kode, d, bln], function (x) { D.riw = x; sel1(); });
       panggil('getJurnalGuru', [kode, d, bln], function (x) { D.jur = x; sel1(); });
       panggil('getKelasGuru', [kode, d], function (x) { D.kls = x; sel1(); });
+      panggil('getStatusHariIni', [kode, d], function (x) { D.st = x; sel1(); });
+      panggil('getInfoGuru', [kode, d], function (x) { D.inf = x; sel1(); });
     }
+    setInterval(function () { var c = document.getElementById('ddClock'); if (c) c.textContent = new Date().toLocaleTimeString('id-ID'); }, 1000);
     setInterval(function () { if (sel.value !== last) { last = sel.value; muat(); } }, 1000);
   }
 
