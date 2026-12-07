@@ -1468,6 +1468,7 @@ body.mode-admin #lnkLaptopOff{display:none!important}
         <button type="button" class="adm-item" data-terbatas="1" style="display:none" onclick="window.location.href='pengaturan.html'"><span class="adm-ic kuning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span class="adm-tx"><b>Pengaturan</b><small>Mode absen, izin daring, pengumuman</small></span><svg class="adm-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
         <button type="button" class="adm-item" id="rwaBuka" style="display:none"><span class="adm-ic biru"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="adm-tx"><b>Riwayat Absen Guru</b><small>Pilih guru, lihat semua riwayatnya</small></span><svg class="adm-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
         <button type="button" class="adm-item" id="ujnBuka" style="display:none"><span class="adm-ic hijau"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M8 9l2 2 4-4"/></svg></span><span class="adm-tx"><b>Pantau Ujian Semester</b><small>Lihat ujian yang sedang berjalan</small></span></button>
+        <button type="button" class="adm-item" id="ppuBuka" style="display:none"><span class="adm-ic hijau"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h4v16H4zM10 4h4v16h-4z"/><path d="M16.5 5.5l3.8 1-3.4 13.5-3.8-1z"/></svg></span><span class="adm-tx"><b>Pantau Perpustakaan</b><small>Kunjungan &amp; pinjaman semua kelas</small></span></button>
       </div>
       </div>
 
@@ -4070,9 +4071,13 @@ body.mode-admin #lnkLaptopOff{display:none!important}
   periksa(); setTimeout(periksa, 1500); setTimeout(periksa, 4000);
   // Tombol "Pantau Ujian Semester" mengikuti hak akses tombol Riwayat Absen Guru (admin utama & Kepala Sekolah).
   (function () {
-    var rb = $('rwaBuka'), ub = $('ujnBuka'); if (!rb || !ub) return;
-    function ikut() { ub.style.display = rb.style.display === 'none' ? 'none' : ''; }
+    var rb = $('rwaBuka'), ub = $('ujnBuka'), pb = $('ppuBuka'); if (!rb || !ub) return;
+    function ikut() { ub.style.display = rb.style.display === 'none' ? 'none' : ''; if (pb) pb.style.display = ub.style.display; }
     try { new MutationObserver(ikut).observe(rb, { attributes: true, attributeFilter: ['style'] }); } catch (e) { }
+    if (pb) pb.addEventListener('click', function () {
+      var k = kodePemanggil(), id = ''; try { id = getDeviceId(); } catch (e) { }
+      if (!k) return; location.href = 'kelas.html?kode=' + encodeURIComponent(k) + '&dev=' + encodeURIComponent(id) + '#perpus';
+    });
     ub.addEventListener('click', function () {
       var k = kodePemanggil(), id = ''; try { id = getDeviceId(); } catch (e) { }
       if (!k) return; location.href = 'ujian.html?kode=' + encodeURIComponent(k) + '&dev=' + encodeURIComponent(id);
