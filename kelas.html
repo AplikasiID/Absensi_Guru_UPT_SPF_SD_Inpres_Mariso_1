@@ -351,6 +351,7 @@ textarea.kg-in{resize:vertical;min-height:84px}
 }
 .kembM{display:none;margin:0 0 10px}body.m-sendiri .kembM{display:block}body.m-sendiri .seg{display:none}
 .kembM a{display:inline-block;background:var(--card);color:#1d4ed8;border-radius:12px;padding:8px 14px;font-weight:800;font-size:13px;text-decoration:none;box-shadow:0 4px 12px rgba(30,58,138,.10)}
+.pk-p{flex:none;border-radius:99px;padding:3px 10px;font-size:11.5px;font-weight:800}.pk-lp{display:none}@media (min-width:1100px){.pk-hp{display:none}.pk-lp{display:block}}
 </style>
 <link rel="stylesheet" href="desktop.css">
 </head>
@@ -377,6 +378,8 @@ textarea.kg-in{resize:vertical;min-height:84px}
   <button type="button" class="btn" id="sheSimpan">Simpan baris</button>
   <button type="button" class="btn" id="sheBatal" style="background:transparent;color:var(--muted);box-shadow:none;border:1px solid var(--line);margin-top:8px">Batal</button>
 </div></div>
+<div id="paneSek" style="display:none"></div>
+<div id="perpusBox" style="display:none"></div>
 <div id="paneSis" style="display:none"><div class="sk"></div></div>
 <div id="paneRiw" style="display:none"><div class="sk"></div></div>
 <div id="paneDs" style="display:none"><div class="sk"></div></div>
@@ -465,15 +468,16 @@ textarea.kg-in{resize:vertical;min-height:84px}
   var GAGAL = 'Tidak bisa terhubung ke server. Periksa internet, lalu coba lagi.';
 
   var info = null, tab = 'jur';
-  var awalTab = (location.hash || '').replace('#', ''); if (['jur', 'abs', 'sis', 'riw', 'ds'].indexOf(awalTab) < 0) awalTab = '';
+  var awalTab = (location.hash || '').replace('#', ''); if (['jur', 'abs', 'sis', 'riw', 'ds', 'perpus'].indexOf(awalTab) < 0) awalTab = '';
   var sendiri = !!awalTab; if (!awalTab) awalTab = 'jur';
-  var JUDUL = { jur: ['Jurnal Mengajar', 'Isi & lihat jurnal per bulan'], abs: ['Absen Siswa', 'Catat kehadiran siswa'], sis: ['Siswa', 'Daftar siswa kelas'], riw: ['Riwayat Kelas', 'Jurnal & absen siswa lalu'], ds: ['Dashboard Kelas', 'Ringkasan kehadiran & jurnal'] };
+  var JUDUL = { jur: ['Jurnal Mengajar', 'Isi & lihat jurnal per bulan'], abs: ['Absen Siswa', 'Catat kehadiran siswa'], sis: ['Siswa', 'Daftar siswa kelas'], riw: ['Riwayat Kelas', 'Jurnal & absen siswa lalu'], ds: ['Dashboard Kelas', 'Ringkasan kehadiran & jurnal'], perpus: ['Perpustakaan Sekolah', 'Ringkasan semua kelas'] };
   if (sendiri) { try { document.body.classList.add('m-sendiri'); $('g1k').textContent = JUDUL[awalTab][0]; document.title = JUDUL[awalTab][0]; $('kembM').href = 'mengajar.html?kode=' + encodeURIComponent(kode) + '&dev=' + encodeURIComponent(dev); } catch (e) { } }
   function pilihTab(t) {
     tab = t;
     [['jur', 'segJur', 'paneJur'], ['abs', 'segAbs', 'paneAbs'], ['sis', 'segSis', 'paneSis'], ['riw', 'segRiw', 'paneRiw'], ['ds', 'segDs', 'paneDs']].forEach(function (x) {
       $(x[1]).className = x[0] === t ? 'on' : ''; $(x[2]).style.display = x[0] === t ? '' : 'none';
     });
+    try { $('perpusBox').style.display = t === 'sis' ? '' : 'none'; } catch (e) { }
     if (!info) return;
     if (t === 'jur') jurMuat(); else if (t === 'abs') absMuat(); else if (t === 'riw') rwMuat(); else if (t === 'ds') dsMuat(); else sisMuat();
     try { window.scrollTo(0, 0); } catch (e) { }
@@ -731,9 +735,65 @@ textarea.kg-in{resize:vertical;min-height:84px}
   var sw = null, swKelas = '', swBusy = false, swSeq = 0, swMode = 'daftar', swEdit = '', swJk = '', swCari = '', swInfo = '';
   var swTipe = 'nama', swTeks = { nama: '', lengkap: '' }, swBaru = [], swFilt = 'jk', swPer = {}, swRowIdx = -1, swRowJk = '';
   var SW_CONTOH = 'Ahmad Fauzi, L, 0123456781, Bapak Saiful, 081234567891\nSiti Aisyah, P, 0123456782, Ibu Nur, 081234567892\nAndi Pratama, L, 0123456783, Bapak Anwar, 081234567893\nFadil Ramadhan, L, , , ';
+
+  // ---- Perpustakaan: ringkasan kelas (baca saja dari aplikasi perpustakaan) ----
+  var ppKelas = '', ppData = null, ppBuka = false, ppSeq = 0, ppCache = {};
+  function perpusMuat(kelas) {
+    if (!kelas || !$('perpusBox')) return;
+    ppKelas = kelas; var c = ppCache[kelas];
+    if (c && Date.now() - c.t < 60000) { ppData = c.r; perpusGambar(); return; }
+    var my = ++ppSeq; ppData = null; $('perpusBox').innerHTML = '<div class="card" style="margin-bottom:10px"><div class="sk"></div></div>';
+    run('perpusKelas', [kelas], function (r) {
+      if (my !== ppSeq) return;
+      if (!r || !r.ok) { ppData = { galat: (r && r.message) || 'Data perpustakaan belum bisa dibaca.' }; }
+      else { ppData = r; ppCache[kelas] = { t: Date.now(), r: r }; }
+      perpusGambar();
+    }, function () { if (my === ppSeq) { ppData = { galat: 'Data perpustakaan belum bisa dibaca.' }; perpusGambar(); } });
+  }
+  function perpusGambar() {
+    var el = $('perpusBox'), d = ppData; if (!d) return;
+    var H = '<div class="card" style="margin-bottom:10px;padding:12px 14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:15px">Perpustakaan ' + esc(ppKelas) + '</b><button type="button" id="ppTog" class="btn" style="width:auto;padding:6px 12px;font-size:12.5px;margin:0">' + (ppBuka ? 'Tutup' : 'Lihat daftar') + '</button></div>';
+    if (d.galat) { el.innerHTML = H + '<div class="sd-hint" style="margin-top:6px">' + esc(d.galat) + '</div></div>'; $('ppTog').style.display = 'none'; return; }
+    var g = d.ringkas, kot = function (n, l, w) { return '<div style="flex:1;background:var(--bg);border-radius:12px;text-align:center;padding:8px 2px"><b style="font-size:18px;color:' + w + '">' + n + '</b><small style="display:block;font-size:11px;color:var(--muted);font-weight:600">' + l + '</small></div>'; };
+    H += '<div style="display:flex;gap:8px;margin:10px 0 4px">' + kot(g.pernah, 'Pernah berkunjung', '#1e3a8a') + kot(g.belum, 'Belum pernah', '#b45309') + kot(g.terlambat, 'Pinjaman terlambat', g.terlambat ? '#b91c1c' : '#15803d') + '</div>';
+    if (g.tanpaNisn || g.tidakCocok) H += '<div class="sd-hint" style="margin-top:6px">' + (g.tanpaNisn ? g.tanpaNisn + ' siswa belum diisi NISN-nya. ' : '') + (g.tidakCocok ? g.tidakCocok + ' siswa NISN-nya belum terdaftar di perpustakaan.' : '') + '</div>';
+    if (ppBuka) {
+      var lab = { terlambat: ['Terlambat', '#fee2e2', '#b91c1c'], besok: ['Jatuh tempo besok', '#fef3c7', '#b45309'], dipinjam: ['Sedang pinjam', '#dbeafe', '#1d4ed8'], aman: ['Tidak ada pinjaman', '#dcfce7', '#15803d'], belum: ['Belum terdaftar', '#e2e8f0', '#475569'], tidakcocok: ['NISN belum terdaftar', '#e2e8f0', '#475569'], tanpanisn: ['NISN kosong', '#e2e8f0', '#475569'] };
+      var urut = { terlambat: 0, besok: 1, dipinjam: 2, aman: 3, belum: 4, tidakcocok: 5, tanpanisn: 6 };
+      var l = d.siswa.slice().sort(function (a, b) { return urut[a.status] - urut[b.status]; });
+      H += '<div style="margin-top:8px">' + l.map(function (s) {
+        var x = lab[s.status] || lab.aman, ket = s.judul ? esc(s.judul) + (s.jumlah > 1 ? ' +' + (s.jumlah - 1) + ' buku' : '') + (s.status === 'terlambat' && s.sisa !== null ? ' · terlambat ' + (-s.sisa) + ' hari' : '') : (s.kunjTotal ? s.kunj30 + ' kunjungan 30 hari terakhir' : 'Belum pernah berkunjung');
+        return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)"><span style="min-width:0"><b style="font-size:13.5px">' + esc(s.nama) + '</b><small style="display:block;color:var(--muted);font-size:12px;font-weight:600">' + ket + '</small></span><span style="flex:none;border-radius:99px;padding:3px 10px;font-size:11.5px;font-weight:800;background:' + x[1] + ';color:' + x[2] + '">' + x[0] + '</span></div>';
+      }).join('') + '</div>';
+    }
+    el.innerHTML = H + '</div>';
+  }
+  $('perpusBox').addEventListener('click', function (e) { if (e.target && e.target.id === 'ppTog') { ppBuka = !ppBuka; perpusGambar(); } });
+
+  // ---- Perpustakaan seluruh sekolah (admin & kepala sekolah) ----
+  function sekMuat() {
+    var el = $('paneSek'); el.style.display = ''; el.innerHTML = '<div class="sk"></div>';
+    run('perpusSekolah', [], function (r) {
+      if (!r || !r.ok) { el.innerHTML = '<div class="empty">' + esc((r && r.message) || 'Data perpustakaan belum bisa dibaca.') + '</div>'; return; }
+      var t = r.total, href = function (kl) { return 'kelas.html?kode=' + enc + '&k=' + encodeURIComponent(kl) + '#sis'; };
+      var kot = function (n, l, w) { return '<div style="flex:1;background:var(--bg);border-radius:12px;text-align:center;padding:9px 2px"><b style="font-size:20px;color:' + w + '">' + n + '</b><small style="display:block;font-size:11px;color:var(--muted);font-weight:600">' + l + '</small></div>'; };
+      var h = '<div class="card" style="padding:12px 14px;margin-bottom:10px"><div style="display:flex;gap:8px">' + kot(t.pernah, 'Pernah berkunjung', '#1e3a8a') + kot(t.pinjam, 'Pinjaman aktif', '#1e3a8a') + kot(t.terlambat, 'Siswa terlambat', t.terlambat ? '#b91c1c' : '#15803d') + '</div>';
+      if (t.tanpaNisn || t.tidakCocok) h += '<div class="sd-hint" style="margin-top:8px">' + (t.tanpaNisn ? t.tanpaNisn + ' siswa belum diisi NISN-nya. ' : '') + (t.tidakCocok ? t.tidakCocok + ' siswa NISN-nya belum terdaftar di perpustakaan.' : '') + '</div>';
+      h += '</div>';
+      var pil = function (x) { return x.terlambat ? '<span class="pk-p" style="background:#fee2e2;color:#b91c1c">' + x.terlambat + ' terlambat</span>' : x.besok ? '<span class="pk-p" style="background:#fef3c7;color:#b45309">' + x.besok + ' jatuh tempo besok</span>' : '<span class="pk-p" style="background:#dcfce7;color:#15803d">Aman</span>'; };
+      h += '<div class="card pk-hp" style="padding:4px 14px">' + r.kelas.map(function (x) {
+        return '<a href="' + href(x.kelas) + '" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--ink)"><span><b style="font-size:14px">' + esc(x.kelas) + '</b><small style="display:block;color:var(--muted);font-size:12px;font-weight:600">' + x.siswa + ' siswa · ' + x.belum + ' belum pernah</small></span>' + pil(x) + '</a>';
+      }).join('') + '</div>';
+      h += '<div class="card pk-lp" style="padding:8px 14px"><table style="width:100%;border-collapse:collapse;font-size:13.5px"><tr style="text-align:left;color:var(--muted);font-size:11.5px"><th style="padding:8px 4px">Kelas</th><th>Siswa</th><th>Pernah berkunjung</th><th>Belum pernah</th><th>Pinjaman aktif</th><th>Terlambat</th></tr>' + r.kelas.map(function (x) {
+        return '<tr style="border-top:1px solid var(--line)"><td style="padding:10px 4px"><a href="' + href(x.kelas) + '" style="font-weight:800;color:#1d4ed8;text-decoration:none">' + esc(x.kelas) + '</a></td><td>' + x.siswa + '</td><td>' + x.pernah + '</td><td>' + x.belum + '</td><td>' + x.pinjam + '</td><td>' + pil(x) + '</td></tr>';
+      }).join('') + '</table></div>';
+      el.innerHTML = h;
+    }, function () { el.innerHTML = '<div class="empty">' + GAGAL + '</div>'; });
+  }
   function sisMuat(kelas) {
     if (kelas) { swKelas = kelas; swMode = 'daftar'; swEdit = ''; swCari = ''; swBaru = []; swPer = {}; swPilih = {}; swTeks = { nama: '', lengkap: '' }; }
     if (!swKelas) swKelas = kelasAwal();
+    perpusMuat(swKelas);
     if (!swKelas) { $('paneSis').innerHTML = '<div class="empty">Belum ada kelas. Minta admin mengatur kelas yang kamu ajar.</div>'; return; }
     var my = ++swSeq; $('paneSis').innerHTML = '<div class="sk"></div>';
     run('getSiswaKelas', [swKelas], function (r) {
@@ -1240,6 +1300,8 @@ textarea.kg-in{resize:vertical;min-height:84px}
       try { $('guruPill').textContent = String(r.nama || '').split(',')[0]; $('guruKelas').textContent = r.jabatan || ''; } catch (e) { }
       var sy = kelasSaya(); $('sub').textContent = sy.length ? 'Wali kelas: ' + sy.join(', ') : 'Jurnal mengajar & lihat daftar siswa'; if (sendiri) { $('sub').textContent = JUDUL[awalTab][1]; }
       if (!info.kelas.length) { $('paneJur').innerHTML = '<div class="empty">Belum ada kelas yang diatur.' + (info.alasan ? '<br><br><span style="font-weight:600">' + esc(info.alasan) + '</span>' : '') + '</div>'; return; }
+      if (awalTab === 'perpus') { ['paneJur', 'paneAbs', 'paneSis', 'paneRiw', 'paneDs'].forEach(function (i) { $(i).style.display = 'none'; }); sekMuat(); return; }
+      try { var kp = (new URLSearchParams(location.search)).get('k'); if (kp) info.kelas.forEach(function (x) { if (x.kelas === kp) swKelas = kp; }); } catch (e) { }
       pilihTab(awalTab);
     }, function (e) { $('paneJur').innerHTML = '<div class="empty">' + esc(pesanGagal(e, GAGAL)) + '</div>'; });
   }
