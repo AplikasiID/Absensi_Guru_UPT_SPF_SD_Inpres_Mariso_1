@@ -86,7 +86,7 @@
     if (na && bn && window.admSub) {
       var box = document.createElement('div'); box.className = 'dsk-adm'; box.id = 'dskAdm';
       var grup = [
-        ['Absensi', [['pan', 'Pantauan'], ['man', 'Absen Manual'], ['rwa', 'Riwayat Absen Guru'], ['ujn', 'Pantau Ujian Semester']]],
+        ['Absensi', [['pan', 'Pantauan'], ['man', 'Absen Manual'], ['rwa', 'Riwayat Absen Guru'], ['ujn', 'Pantau Ujian Semester'], ['ppu', 'Pantau Perpustakaan']]],
         ['Akademik', [['kl', 'Kelas & Siswa'], ['ds', 'Dashboard Siswa'], ['rek', 'Ringkasan Sekolah'], ['aj', 'Perangkat Ajar'], ['lap', 'Verifikasi Laporan']]],
         ['Pengaturan', [['dev', 'Perangkat Guru'], ['lp', 'Login di Laptop'], ['pengaturan', 'Pengaturan']]]
       ];
@@ -104,6 +104,7 @@
         if (k === 'pengaturan') k = 'pg';
         if (k === 'rwa') { var rb = $('rwaBuka'); if (rb) rb.click(); return; }
         if (k === 'ujn') { var ub = $('ujnBuka'); if (ub) ub.click(); return; }
+        if (k === 'ppu') { var pb = $('ppuBuka'); if (pb) pb.click(); return; }
         if (!document.body.classList.contains('mode-admin')) na.click();
         window.admSub(k);
       });
@@ -111,7 +112,7 @@
         var a = document.body.classList.contains('mode-admin') && na.style.display !== 'none';
         box.classList.toggle('on', a);
         var t = !!window.__admTerbatas;
-        [].forEach.call(box.querySelectorAll('button'), function (b) { var k = b.getAttribute('data-k'); b.style.display = (t && (k === 'dev' || k === 'lp' || k === 'pengaturan' || k === 'man')) ? 'none' : ''; if (k === 'rwa') { var rb = $('rwaBuka'); b.style.display = (rb && rb.style.display !== 'none') ? '' : 'none'; } if (k === 'ujn') { var rb2 = $('rwaBuka'); b.style.display = (rb2 && rb2.style.display !== 'none') ? '' : 'none'; } });
+        [].forEach.call(box.querySelectorAll('button'), function (b) { var k = b.getAttribute('data-k'); b.style.display = (t && (k === 'dev' || k === 'lp' || k === 'pengaturan' || k === 'man')) ? 'none' : ''; if (k === 'rwa') { var rb = $('rwaBuka'); b.style.display = (rb && rb.style.display !== 'none') ? '' : 'none'; } if (k === 'ujn') { var rb2 = $('rwaBuka'); b.style.display = (rb2 && rb2.style.display !== 'none') ? '' : 'none'; } if (k === 'ppu') { var rb3 = $('rwaBuka'); b.style.display = (rb3 && rb3.style.display !== 'none') ? '' : 'none'; } });
         var aktif = ''; ['Pan', 'Ds', 'Kl', 'Rek', 'Lap', 'Aj', 'Man', 'Dev', 'Lp', 'Pg'].forEach(function (p) { var el = $('admPane' + p); if (el && el.classList.contains('on')) aktif = (p === 'Pg' ? 'pengaturan' : p.toLowerCase()); });
         [].forEach.call(box.querySelectorAll('button'), function (b) { b.classList.toggle('on', b.getAttribute('data-k') === aktif); });
         [].forEach.call(box.querySelectorAll('.dsk-gh'), function (h) { var gn = h.getAttribute('data-g'), ada2 = false; [].forEach.call(box.querySelectorAll('button[data-g="' + gn + '"]'), function (b) { if (b.style.display !== 'none') ada2 = true; }); h.style.display = ada2 ? '' : 'none'; });
