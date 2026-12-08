@@ -78,6 +78,7 @@
       selaras();
     }
     try { menuNilai(); } catch (e) { }
+    try { grupMengajar(); } catch (e) { }
     namaOtomatis();
     keluarLaptop();
     berandaLaptop();
@@ -187,6 +188,79 @@
   // Di HP: item "Nilai" di menu bawah (jalan() hanya berjalan di laptop).
   function nilaiHP() { if (!mq.matches) { try { menuNilai(); } catch (e) { } } }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', nilaiHP); else nilaiHP();
+
+
+  // Sidebar laptop seragam di semua halaman: Beranda · Riwayat · Mengajar (bisa dibuka-tutup) · Admin.
+  // Menu lama (Laporan / Kelas / Nilai) disembunyikan lewat CSS dan tetap ada di halaman untuk keperluan program.
+  function grupMengajar() {
+    var row = document.querySelector('.bnav .bn-row'); if (!row || $('dskMg')) return;
+    var IK = {
+      mg: '<path d="M3 3h7.5v7.5H3zM13.5 3H21v7.5h-7.5zM3 13.5h7.5V21H3zM13.5 13.5H21V21h-7.5z"/>'
+    };
+    function ls(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+    function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
+    function param(n) { try { return new URLSearchParams(location.search).get(n) || ''; } catch (e) { return ''; } }
+    function kd() { var g = $('guruSelect'); return (g && g.value) || param('kode') || ls('absensi_guru_terakhir'); }
+    function dv() { try { if (typeof getDeviceId === 'function') { var d = getDeviceId(); if (d) return d; } } catch (e) { } return param('dev') || ls('absensi_device_id'); }
+    var DAFTAR = [
+      ['jur', 'Jurnal Mengajar', 'kelas.html#jur', 'K'], ['abs', 'Absen Siswa', 'kelas.html#abs', 'K'], ['sis', 'Siswa', 'kelas.html#sis', 'K'],
+      ['riw', 'Riwayat Kelas', 'kelas.html#riw', 'K'], ['ds', 'Dashboard Kelas', 'kelas.html#ds', 'K'], ['perpus', 'Perpustakaan Sekolah', 'kelas.html#perpus', 'P'],
+      ['nil', 'Nilai & Rapor', 'nilai.html', 'N'], ['ujn', 'Ujian Semester', 'ujian.html', 'K'],
+      ['pa', 'Perangkat Ajar', 'laporan.html', 'A'], ['keg', 'Catatan Kegiatan', 'laporan.html#kegiatan', ''], ['std', '8 Standar', 'laporan.html#standar', '']
+    ];
+    var box = document.createElement('div'); box.id = 'dskMg'; box.className = 'dsk-mg';
+    var buka = ls('sm1_dsk_mg') !== '0';
+    box.innerHTML = '<a class="dsk-mg-h" id="dskMgH" href="mengajar.html"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IK.mg + '</svg></span><span class="dsk-mg-t">Mengajar</span><i class="dsk-mg-c" id="dskMgC" role="button" aria-label="Buka atau tutup submenu">▾</i></a><div class="dsk-mg-s" id="dskMgS"></div>';
+    var adm = $('navAdmin') || $('navAdminLink');
+    if (adm && adm.parentNode === row) row.insertBefore(box, adm); else row.appendChild(box);
+    var S = $('dskMgS'), H = $('dskMgH');
+    function enc() { var k = kd(); return k ? '?kode=' + encodeURIComponent(k) + '&dev=' + encodeURIComponent(dv()) : ''; }
+    function href(h) { var i = h.indexOf('#'); return i < 0 ? h + enc() : h.slice(0, i) + enc() + h.slice(i); }
+    function izin() {
+      var k = kd(), kl = ls('sm1_dsk_k_' + k);
+      return { K: kl !== '0', N: ls('sm1_nilai_ok') !== '0', A: ls('sm1_pa_tidak_' + k) !== '1', P: ['g-022', 'g-001'].indexOf(String(k).toLowerCase()) >= 0 };
+    }
+    function aktif(h) {
+      var p = location.pathname.split('/').pop() || 'index.html', i = h.indexOf('#'), hp = i < 0 ? h : h.slice(0, i), hs = i < 0 ? '' : h.slice(i), ch = location.hash || '';
+      if (p !== hp) return false;
+      if (hp === 'laporan.html') return hs === (ch === '#kegiatan' || ch === '#standar' ? ch : '');
+      if (hp === 'kelas.html') return hs === (['#jur', '#abs', '#sis', '#riw', '#ds', '#perpus'].indexOf(ch) >= 0 ? ch : '');
+      return true;
+    }
+    function gambar() {
+      var z = izin(), h = '<a data-mg="semua" href="' + href('mengajar.html') + '">Semua menu</a>';
+      DAFTAR.forEach(function (d) { if (d[3] && !z[d[3]]) return; h += '<a data-mg="' + d[0] + '" href="' + href(d[2]) + '">' + d[1].replace('&', '&amp;') + '</a>'; });
+      S.innerHTML = h;
+      var onMg = false;
+      [].forEach.call(S.querySelectorAll('a'), function (a) {
+        var d = DAFTAR.filter(function (x) { return x[0] === a.getAttribute('data-mg'); })[0], h2 = d ? d[2] : 'mengajar.html', on = aktif(h2);
+        a.classList.toggle('on', on); if (on) onMg = true;
+      });
+      H.href = href('mengajar.html'); H.classList.toggle('on', onMg);
+      var bukaIni = buka || onMg; box.classList.toggle('tutup', !bukaIni);
+    }
+    function gerbang(e) {
+      if (!document.body.classList.contains('gerbang')) return;
+      var lama = $('navLaporan') || $('navKelas'); if (!lama) return;
+      e.preventDefault(); e.stopPropagation(); lama.click();
+    }
+    box.addEventListener('click', function (e) {
+      var c = e.target.closest('#dskMgC');
+      if (c) { e.preventDefault(); buka = box.classList.contains('tutup'); lsSet('sm1_dsk_mg', buka ? '1' : '0'); box.classList.toggle('tutup', !buka); return; }
+      if (e.target.closest('a')) gerbang(e);
+    }, true);
+    gambar();
+    window.addEventListener('hashchange', gambar);
+    var g = $('guruSelect'); if (g) g.addEventListener('change', function () { cekAkses(); gambar(); });
+    function cekAkses() {
+      var k = kd(); if (!k || !window.KelasAkses) return;
+      try { window.KelasAkses.cek(k, dv(), function (ok) { var b = ok ? '1' : '0'; if (ls('sm1_dsk_k_' + k) !== b) { lsSet('sm1_dsk_k_' + k, b); gambar(); } }); } catch (e) { }
+    }
+    cekAkses(); setTimeout(cekAkses, 2500);
+    // Nama guru di halaman utama baru terisi belakangan: sinkronkan tautan.
+    var n = 0, t = setInterval(function () { gambar(); if (++n > 8) clearInterval(t); }, 1500);
+    window.addEventListener('sm1-nilai-ok', gambar);
+  }
 
   // Laptop yang sudah tertaut: nama guru dipilih otomatis (kolom "Pilih nama" disembunyikan CSS).
   function namaOtomatis() {
