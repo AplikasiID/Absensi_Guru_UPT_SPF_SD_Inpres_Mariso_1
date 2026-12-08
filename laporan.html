@@ -378,7 +378,7 @@ body.m-ajar #segKeg, body.m-ajar #segStd { display: none; }
   function cekFile(f, hanyaJpg) {
     if (!f) return '';
     var ext = (f.name.split('.').pop() || '').toLowerCase();
-    if (hanyaJpg) { if (ext !== 'jpg' && ext !== 'jpeg') return 'Bukti harus berupa foto JPG.'; }
+    if (hanyaJpg) { if (ext !== 'jpg' && ext !== 'jpeg' && ext !== 'png') return 'Bukti harus berupa foto JPG atau PNG.'; }
     else if (FILE_EXT.indexOf(ext) < 0) return 'Format file harus PDF, DOC, DOCX, JPG, atau PNG.';
     if (f.size > (adalahFoto(f) ? FOTO_MAKS_AWAL : FILE_MAKS)) return adalahFoto(f) ? 'Ukuran foto terlalu besar.' : 'Ukuran file maksimal 5 MB.';
     if (!f.size) return 'File kosong.';
@@ -441,8 +441,8 @@ body.m-ajar #segKeg, body.m-ajar #segStd { display: none; }
         '<textarea class="kg-in" id="kgKet" maxlength="300" rows="3" placeholder="Contoh: Mengikuti rapat koordinasi di kantor dinas"></textarea>' +
         '<label class="kg-lbl" for="kgDur">Durasi (opsional)</label><select class="kg-in" id="kgDur"></select>' +
         '<div class="kg-lbl kg-lbl2"><span>Bukti <small class="kg-mx">(maks. 3 foto)</small></span><span class="kg-bd" id="kgBd">opsional</span></div>' +
-        '<div class="kg-ph" id="kgPh"></div><input type="file" id="kgFile" accept=".jpg,.jpeg,image/jpeg" hidden>' +
-        '<div class="hint" style="text-align:left;margin-top:6px">Hanya foto JPG. Otomatis dikecilkan agar hemat penyimpanan.</div>' +
+        '<div class="kg-ph" id="kgPh"></div><input type="file" id="kgFile" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden>' +
+        '<div class="hint" style="text-align:left;margin-top:6px">Foto JPG atau PNG. Otomatis dikecilkan agar hemat penyimpanan.</div>' +
         '<div class="st" id="kgSt" role="status"></div>' +
         '<button type="button" class="btn" id="kgSimpan">Simpan catatan</button>' +
         '<button type="button" class="btn" id="kgBatal" style="display:none">Batal ubah</button>' +
