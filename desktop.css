@@ -425,3 +425,11 @@
 }
 /* Kolom "Cari menu" di Admin disembunyikan (permintaan). Hapus baris ini untuk menampilkannya lagi. */
 .dsk-cari, #dskCariBox, #dskCariHasil { display: none !important; }
+
+@media (min-width: 1100px) {
+  html:not(.emb) .bnav .dsk-mg-s .dsk-mgg { display: flex; justify-content: space-between; align-items: center; padding: 9px 10px 3px; font-size: 10px; letter-spacing: .1em; font-weight: 800; color: #9db4ee; cursor: pointer; user-select: none; }
+  html:not(.emb) .bnav .dsk-mg-s .dsk-mgg i { font-style: normal; transition: transform .15s; }
+  html:not(.emb) .bnav .dsk-mg-s .dsk-mgg.tutup i { transform: rotate(-90deg); }
+  html:not(.emb) .bnav .dsk-mg-s a.gi { padding-left: 16px !important; }
+  html:not(.emb) .bnav .dsk-mg-s a.gi.gt { display: none !important; }
+}
