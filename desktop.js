@@ -203,10 +203,10 @@
     function kd() { var g = $('guruSelect'); return (g && g.value) || param('kode') || ls('absensi_guru_terakhir'); }
     function dv() { try { if (typeof getDeviceId === 'function') { var d = getDeviceId(); if (d) return d; } } catch (e) { } return param('dev') || ls('absensi_device_id'); }
     var DAFTAR = [
-      ['jur', 'Jurnal Mengajar', 'kelas.html#jur', 'K'], ['abs', 'Absen Siswa', 'kelas.html#abs', 'K'], ['sis', 'Siswa', 'kelas.html#sis', 'K'],
-      ['riw', 'Riwayat Kelas', 'kelas.html#riw', 'K'], ['ds', 'Dashboard Kelas', 'kelas.html#ds', 'K'], ['perpus', 'Perpustakaan Sekolah', 'kelas.html#perpus', 'P'],
-      ['nil', 'Nilai & Rapor', 'nilai.html', 'N'], ['ujn', 'Ujian Semester', 'ujian.html', 'K'],
-      ['pa', 'Perangkat Ajar', 'laporan.html', 'A'], ['keg', 'Catatan Kegiatan', 'laporan.html#kegiatan', ''], ['std', '8 Standar', 'laporan.html#standar', '']
+      ['jur', 'Jurnal Mengajar', 'kelas.html#jur', 'K', 'Harian di kelas'], ['abs', 'Absen Siswa', 'kelas.html#abs', 'K', 'Harian di kelas'], ['sis', 'Siswa', 'kelas.html#sis', 'K', 'Data kelas'],
+      ['riw', 'Riwayat Kelas', 'kelas.html#riw', 'K', 'Data kelas'], ['ds', 'Dashboard Kelas', 'kelas.html#ds', 'K', 'Data kelas'], ['perpus', 'Perpustakaan Sekolah', 'kelas.html#perpus', 'P', 'Data kelas'],
+      ['nil', 'Nilai & Rapor', 'nilai.html', 'N', 'Penilaian'], ['ujn', 'Ujian Semester', 'ujian.html', 'K', 'Penilaian'],
+      ['pa', 'Perangkat Ajar', 'laporan.html', 'A', 'Administrasi guru'], ['keg', 'Catatan Kegiatan', 'laporan.html#kegiatan', '', 'Administrasi guru'], ['std', '8 Standar', 'laporan.html#standar', '', 'Administrasi guru']
     ];
     var box = document.createElement('div'); box.id = 'dskMg'; box.className = 'dsk-mg';
     var buka = ls('sm1_dsk_mg') !== '0';
@@ -227,10 +227,20 @@
       if (hp === 'kelas.html') return hs === (['#jur', '#abs', '#sis', '#riw', '#ds', '#perpus'].indexOf(ch) >= 0 ? ch : '');
       return true;
     }
+    var awalG = false;
+    var tutupG = {}; try { tutupG = JSON.parse(ls('sm1_dsk_mgg') || '{}') || {}; } catch (e) { }
     function gambar() {
-      var z = izin(), h = '<a data-mg="semua" href="' + href('mengajar.html') + '">Semua menu</a>';
-      DAFTAR.forEach(function (d) { if (d[3] && !z[d[3]]) return; h += '<a data-mg="' + d[0] + '" href="' + href(d[2]) + '">' + d[1].replace('&', '&amp;') + '</a>'; });
-      S.innerHTML = h;
+      var z = izin(), h = '<a data-mg="semua" href="' + href('mengajar.html') + '">Semua menu</a>', urut = [], per = {};
+      DAFTAR.forEach(function (d) { if (d[3] && !z[d[3]]) return; if (!per[d[4]]) { per[d[4]] = []; urut.push(d[4]); } per[d[4]].push(d); });
+      var aktifG = {};
+      urut.forEach(function (g) {
+        per[g].forEach(function (d) { if (aktif(d[2])) aktifG[g] = true; });
+        if (!awalG && aktifG[g] && tutupG[g]) { tutupG[g] = false; }
+        var tg = !!tutupG[g];
+        h += '<div class="dsk-mgg' + (tg ? ' tutup' : '') + '" data-g="' + g + '"><span>' + g.toUpperCase() + '</span><i>\u25BE</i></div>';
+        per[g].forEach(function (d) { h += '<a class="gi' + (tg ? ' gt' : '') + '" data-mg="' + d[0] + '" data-g="' + g + '" href="' + href(d[2]) + '">' + d[1].replace('&', '&amp;') + '</a>'; });
+      });
+      awalG = true; S.innerHTML = h;
       var onMg = false;
       [].forEach.call(S.querySelectorAll('a'), function (a) {
         var d = DAFTAR.filter(function (x) { return x[0] === a.getAttribute('data-mg'); })[0], h2 = d ? d[2] : 'mengajar.html', on = aktif(h2);
@@ -247,6 +257,8 @@
     box.addEventListener('click', function (e) {
       var c = e.target.closest('#dskMgC');
       if (c) { e.preventDefault(); buka = box.classList.contains('tutup'); lsSet('sm1_dsk_mg', buka ? '1' : '0'); box.classList.toggle('tutup', !buka); return; }
+      var gh = e.target.closest('.dsk-mgg');
+      if (gh) { var gn = gh.getAttribute('data-g'); tutupG[gn] = !tutupG[gn]; lsSet('sm1_dsk_mgg', JSON.stringify(tutupG)); gh.classList.toggle('tutup', !!tutupG[gn]); [].forEach.call(S.querySelectorAll('a.gi[data-g]'), function (x) { if (x.getAttribute('data-g') === gn) x.classList.toggle('gt', !!tutupG[gn]); }); return; }
       if (e.target.closest('a')) gerbang(e);
     }, true);
     gambar();
