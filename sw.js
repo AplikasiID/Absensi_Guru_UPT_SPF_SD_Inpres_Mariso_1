@@ -2,7 +2,7 @@
  * belakang layar untuk pembukaan berikutnya (stale-while-revalidate). Kalau belum
  * ada di cache (pertama kali), diambil dari jaringan. Panggilan ke Apps Script
  * TIDAK pernah di-cache. */
-var CACHE = "absensi-v100";
+var CACHE = "absensi-v101";
 var SHELL = ["./", "./index.html", "./dashboard.html", "./pengaturan.html", "./riwayat.html", "./grafik.html", "./laporan.html", "./kelas.html", "./nilai.html", "./laptop.html", "./mengajar.html", "./ujian.html", "./cbt.html", "./nav4.js", "./rekap.js", "./ortu.html", "./qr.js", "./cepat.js", "./desktop.css", "./desktop.js",
              "./config.js", "./api.js", "./ikon-192.png"];
 
