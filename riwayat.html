@@ -603,7 +603,7 @@
     .title-block .guru-row { display:block; margin:4px 0 0; font-size:13px; line-height:1.35; opacity:.92; }
     .title-block .guru-row b { font-weight:700; }
     .scroll-area { padding-top:48px; }
-    #syncInfo { display:none !important; }
+    #syncInfo:not(.err) { display:none !important; }  /* hanya pesan masalah (merah) yang ditampilkan */
     .title-block .guru-row svg { display:inline-block; width:15px; height:15px; vertical-align:-2px; margin-right:6px; }
     /* navigasi bawah */
     .bnav { background:var(--rw-card); border-radius:22px; box-shadow:0 8px 24px rgba(30,41,59,.18); padding:8px 8px 6px; }
@@ -846,7 +846,7 @@
     }
     function setSync(teks, merah, bisaUlang) {
       var el = document.getElementById('syncInfo');
-      el.style.color = merah ? '#dc2626' : '';
+      el.style.color = merah ? '#dc2626' : ''; el.className = merah ? 'err' : '';
       el.textContent = teks || '';
       if (bisaUlang) {
         var a = document.createElement('a');
@@ -870,7 +870,7 @@
     function loadData(bulanTahun) {
       var mySeq = ++reqSeq;
       var cached = bacaCache(bulanTahun);
-      if (cached) { tampilkanHasil(cached); setSync('', false); }
+      if (cached) { tampilkanHasil(cached); setSync('Memperbarui dari server\u2026 (data tersimpan pukul ' + jamTeks(cached._savedAt) + ')', false); }
       else { document.getElementById('content').innerHTML = '<div class="loading">Memuat riwayat absensi...</div>'; setSync('', false); }
       google.script.run
         .withSuccessHandler(function (result) {
@@ -890,7 +890,7 @@
           }
           simpanCache(bulanTahun, result);
           tampilkanHasil(result);
-          setSync('', false);
+          setSync('Diperbarui dari server pukul ' + jamTeks(Date.now()), false);
         })
         .withFailureHandler(function (err) {
           if (mySeq !== reqSeq) return;
