@@ -423,3 +423,5 @@
   html:not(.emb) .bnav .dsk-mg-s a:hover { background: rgba(255,255,255,.10) !important; color: #fff !important; }
   html:not(.emb) .bnav .dsk-mg-s a.on { background: #fff !important; color: #1d4ed8 !important; }
 }
+/* Kolom "Cari menu" di Admin disembunyikan (permintaan). Hapus baris ini untuk menampilkannya lagi. */
+.dsk-cari, #dskCariBox, #dskCariHasil { display: none !important; }
