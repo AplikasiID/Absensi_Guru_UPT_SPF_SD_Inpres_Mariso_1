@@ -146,6 +146,7 @@ table.g select { width: 100%; min-width: 120px; height: 38px; border: 1px solid 
 }
 </style>
 <link rel="stylesheet" href="desktop.css">
+<script src="rekap.js"></script>
 </head>
 <body>
 <div class="ban">
@@ -263,7 +264,7 @@ table.g select { width: 100%; min-width: 120px; height: 38px; border: 1px solid 
     var d = S.d, h = '';
     if (d.bobot.mode === 'kual') { gInKual(); return; }
     if (!d.siswa.length) { $('pIn').innerHTML = '<div class="empty">Belum ada siswa di kelas ini.<br>Tambahkan di Kelas &gt; Siswa.</div>'; return; }
-    h += '<div class="bar"><span class="st" id="stSave">Siap</span><span class="sp"></span><button class="btn sm" id="bXls" type="button">Unduh Excel</button></div>';
+    h += '<div class="bar"><span class="st" id="stSave">Siap</span><span class="sp"></span><button class="btn sm" id="bXls" type="button">Unduh Excel</button></div>'; h += Rekap.tombol('nil', 'Simpan ke Drive (.xlsx)');
     h += '<div class="tip">Ketik nilai 0–100. Tersimpan otomatis. Bisa tempel (paste) kolom dari Excel. Enter = turun ke bawah.</div>';
     h += '<div class="card"><div class="gw"><table class="g"><thead><tr><th>Nama</th><th>Tugas 1</th><th>Tugas 2</th><th>UH 1</th><th>UH 2</th><th>PTS</th><th>PAS</th><th>Akhir</th><th>Pred</th></tr></thead><tbody>';
     d.siswa.forEach(function (s, i) {
@@ -278,7 +279,7 @@ table.g select { width: 100%; min-width: 120px; height: 38px; border: 1px solid 
   function gInKual() {
     var d = S.d, h = '';
     if (!d.siswa.length) { $('pIn').innerHTML = '<div class="empty">Belum ada siswa di kelas ini.<br>Tambahkan di Kelas &gt; Siswa.</div>'; return; }
-    h += '<div class="bar"><span class="st" id="stSave">Siap</span><span class="sp"></span><button class="btn sm" id="bXls" type="button">Unduh Excel</button></div>';
+    h += '<div class="bar"><span class="st" id="stSave">Siap</span><span class="sp"></span><button class="btn sm" id="bXls" type="button">Unduh Excel</button></div>'; h += Rekap.tombol('nil', 'Simpan ke Drive (.xlsx)');
     h += '<div class="tip">Mapel ini dinilai dengan predikat (bukan angka). Pilih capaian tiap siswa. Tersimpan otomatis. Ubah di tab Bobot bila ingin kembali ke angka.</div><div class="card"><div class="gw"><table class="g" style="min-width:0"><thead><tr><th>Nama</th><th>Capaian</th></tr></thead><tbody>';
     d.siswa.forEach(function (s, i) {
       var v = has(s.n.PAS) ? +s.n.PAS : null, sel = v === null ? '' : (v >= 85 ? 90 : (v >= 75 ? 80 : (v >= 65 ? 70 : 55)));
@@ -343,6 +344,13 @@ table.g select { width: 100%; min-width: 120px; height: 38px; border: 1px solid 
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     a.download = nama.replace(/[\\/:*?"<>|]/g, '') + '.csv'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   }
+  Rekap.sumber.nil = function () {
+    var d = S.d; if (!d || !d.siswa || !d.siswa.length) return null;
+    var jd = 'Daftar Nilai Kelas ' + S.kelas + ' \u2014 ' + S.mapel, sub = semLabel(S.sem);
+    if (d.bobot && d.bobot.mode === 'kual') return { nama: 'Nilai-' + S.kelas + '-' + S.mapel + '-' + S.sem, judul: jd, sub: sub, kolom: ['No', 'Nama', 'Capaian'], lebar: [5, 32, 22], baris: d.siswa.map(function (s, i) { return [i + 1, s.nama, s.predikat ? LBL[s.predikat] : '']; }) };
+    return { nama: 'Nilai-' + S.kelas + '-' + S.mapel + '-' + S.sem, judul: jd, sub: sub, kolom: ['No', 'Nama', 'Tugas 1', 'Tugas 2', 'UH 1', 'UH 2', 'PTS', 'PAS', 'Nilai Akhir', 'Predikat'], lebar: [5, 32, 9, 9, 9, 9, 9, 9, 12, 10],
+      baris: d.siswa.map(function (s, i) { return [i + 1, s.nama].concat(KOMP.map(function (k) { return has(s.n[k]) ? Number(s.n[k]) : ''; }), [s.akhir === null ? '' : s.akhir, s.predikat || '']); }) };
+  };
   function unduhCsv() {
     var d = S.d; if (d.bobot.mode === 'kual') { var L2 = [['No', 'Nama', 'Capaian']]; d.siswa.forEach(function (s, i) { L2.push([i + 1, s.nama, s.predikat ? LBL[s.predikat] : '']); }); return csvUnduh(L2, 'Nilai ' + S.kelas + ' - ' + S.mapel); }
     var L = [['No', 'Nama', 'Tugas 1', 'Tugas 2', 'UH 1', 'UH 2', 'PTS', 'PAS', 'Nilai Akhir', 'Predikat']];
