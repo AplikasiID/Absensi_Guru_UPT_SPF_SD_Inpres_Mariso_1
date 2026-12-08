@@ -354,6 +354,7 @@ textarea.kg-in{resize:vertical;min-height:84px}
 .pk-p{flex:none;border-radius:99px;padding:3px 10px;font-size:11.5px;font-weight:800}.pk-lp{display:none}@media (min-width:1100px){.pk-hp{display:none}.pk-lp{display:block}}
 </style>
 <link rel="stylesheet" href="desktop.css">
+<script src="rekap.js"></script>
 </head>
 <body>
 <div class="ban">
@@ -542,7 +543,7 @@ textarea.kg-in{resize:vertical;min-height:84px}
     var h = '<div class="k-info">Jurnal yang kamu isi di sini <b>otomatis tercatat</b> di Laporan \u203A Kegiatan sebagai jenis \u201CMengajar\u201D. Tidak perlu mengisi dua kali.</div>' +
       '<button type="button" class="btn" id="jrBuka" style="margin:0 0 10px">+ Isi Jurnal Mengajar</button>' + jurForm() +
       '<div class="k-dt kg-nav" style="margin-top:0"><button type="button" id="jrPrev" aria-label="Bulan sebelumnya">' + IC_KIRI + '</button><b>' + BULAN[+jr.bulan.substring(5) - 1] + ' ' + jr.bulan.substring(0, 4) + '</b><button type="button" id="jrNext" aria-label="Bulan berikutnya"' + (jr.bulan >= jr.bulanIni ? ' disabled' : '') + '>' + IC_KANAN + '</button></div>' +
-      '<div id="jrList">' + jurList() + '</div>';
+      (jr.items.length ? Rekap.tombol('jur', 'Simpan jurnal (Excel)') : '') + '<div id="jrList">' + jurList() + '</div>';
     $('paneJur').innerHTML = h;
     if (jrBuka) $('jrBuka').style.display = 'none';
     var fm = jrEditSiap; jrEditSiap = null; if (fm) fm();
@@ -736,6 +737,21 @@ textarea.kg-in{resize:vertical;min-height:84px}
   var swTipe = 'nama', swTeks = { nama: '', lengkap: '' }, swBaru = [], swFilt = 'jk', swPer = {}, swRowIdx = -1, swRowJk = '';
   var SW_CONTOH = 'Ahmad Fauzi, L, 0123456781, Bapak Saiful, 081234567891\nSiti Aisyah, P, 0123456782, Ibu Nur, 081234567892\nAndi Pratama, L, 0123456783, Bapak Anwar, 081234567893\nFadil Ramadhan, L, , , ';
 
+
+  // ---- Rekap (Excel/PDF dari data yang sudah tampil; tanpa memanggil server) ----
+  Rekap.sumber.rwAbs = function () {
+    if (!rw || !rw.siswa || !rw.hari || !rw.hari.length) return null;
+    var hr = rw.hari, kol = ['No', 'Nama'].concat(hr.map(function (t) { return String(+t.substring(8)); }), ['Hadir', 'Sakit', 'Izin', 'Alpa', 'Tugas', '% Hadir']);
+    return { nama: 'Absen-Siswa-' + rwKelas + '-' + rw.bulan, judul: 'Rekap Absen Siswa ' + rwKelas, sub: rwNama(rw.bulan) + ' · H=Hadir, S=Sakit, I=Izin, A=Alpa, T=Tugas', kolom: kol,
+      lebar: [5, 30].concat(hr.map(function () { return 4; }), [8, 8, 8, 8, 8, 10]),
+      baris: rw.siswa.map(function (s, i) { var r = [i + 1, s.nama]; hr.forEach(function (t, j) { r.push(s.st.charAt(j) || 'H'); }); return r.concat([s.h, s.s, s.i, s.a, s.t, s.persen]); }) };
+  };
+  Rekap.sumber.jur = function () {
+    if (!jr || !jr.items || !jr.items.length) return null;
+    var it = jr.items.slice().sort(function (a, b) { return a.tanggal < b.tanggal ? -1 : a.tanggal > b.tanggal ? 1 : 0; });
+    return { nama: 'Jurnal-Mengajar-' + jr.bulan, judul: 'Jurnal Mengajar', sub: BULAN[+jr.bulan.substring(5) - 1] + ' ' + jr.bulan.substring(0, 4) + (info && info.nama ? ' · ' + info.nama : ''), kolom: ['No', 'Tanggal', 'Kelas', 'Mata pelajaran', 'Jam ke', 'Cara belajar', 'Topik pembelajaran'],
+      lebar: [5, 16, 10, 22, 9, 16, 50], baris: it.map(function (x, i) { return [i + 1, tglHari(x.tanggal) + ', ' + tglLabel(x.tanggal), x.kelas, x.mapel, String(x.jamKe == null ? '' : x.jamKe), x.cara, x.topik]; }) };
+  };
   // ---- Perpustakaan: ringkasan kelas (baca saja dari aplikasi perpustakaan) ----
   var ppKelas = '', ppData = null, ppBuka = false, ppSeq = 0, ppCache = {};
   function perpusMuat(kelas) {
@@ -1244,7 +1260,7 @@ textarea.kg-in{resize:vertical;min-height:84px}
     var T = { h: 0, s: 0, i: 0, a: 0, t: 0 }; rw.siswa.forEach(function (s) { T.h += s.h; T.s += s.s; T.i += s.i; T.a += s.a; T.t += s.t; });
     var tot = T.h + T.s + T.i + T.a + T.t, pc = tot ? Math.round(T.h / tot * 1000) / 10 : 0;
     h += '<div class="k-ring"><div><b>' + rw.hari.length + '</b><small>Hari absen</small></div><div><b style="color:#15803d">' + pc + '%</b><small>Hadir</small></div><div><b style="color:#b45309">' + T.s + '</b><small>Sakit</small></div><div><b style="color:#1d4ed8">' + T.i + '</b><small>Izin</small></div><div><b style="color:#b91c1c">' + T.a + '</b><small>Alpa</small></div><div><b style="color:#6d28d9">' + T.t + '</b><small>Tugas</small></div></div>';
-    h += '<button type="button" class="btn sw-add" id="rwXls" style="margin:0 0 10px">Unduh Excel (.xls)</button><div class="card">';
+    h += '<button type="button" class="btn sw-add" id="rwXls" style="margin:0 0 10px">Unduh Excel (.xls)</button>' + Rekap.tombol('rwAbs', 'Simpan ke Drive (.xlsx)') + '<div class="card">';
     rw.siswa.forEach(function (s, i) {
       var chip = ''; [['s', 'S'], ['i', 'I'], ['a', 'A'], ['t', 'T']].forEach(function (c) { if (s[c[0]]) chip += '<span class="k-st ' + c[1] + '">' + info.status[c[1]] + ' ' + s[c[0]] + '</span>'; });
       var det = ''; rw.hari.forEach(function (t, k) { var x = s.st.charAt(k); if (x !== 'H') det += '<div>' + esc(tglHari(t) + ', ' + tglLabel(t)) + ' \u2014 <b>' + esc(info.status[x]) + '</b></div>'; });
