@@ -87,6 +87,7 @@ table { width:100%; border-collapse:collapse; font-size:13px; } th, td { text-al
   #cetak .kertas { box-shadow:none; margin:0; max-width:none; width:auto; padding:14mm 13mm; }
 }
 </style>
+<script src="rekap.js"></script>
 </head>
 <body>
 <div class="top"><div class="in"><a href="mengajar.html" id="kembali">&larr; Mengajar</a><h1 id="jdl">Ujian Semester</h1><button class="bk" id="btnBaru" style="display:none">+ Buat</button></div></div>
@@ -374,7 +375,7 @@ function semLabel(w) { var m = /^(\d{4})-(\d\d)/.exec(w || '') || (function () {
     h += '<div class="card"><div class="stat"><div><b>' + k.selesai + '/' + k.totalSiswa + '</b><small>Selesai</small></div><div><b>' + (k.rata === null ? '-' : k.rata) + '</b><small>Rata-rata</small></div><div><b>' + (k.tertinggi === null ? '-' : k.tertinggi) + '</b><small>Tertinggi</small></div><div><b>' + k.tuntas + '</b><small>Tuntas</small></div></div></div>';
     if (u.jumlahUr && k.selesai) h += '<div class="card"><div class="row" style="justify-content:space-between"><div><b>Penilaian uraian</b><div class="muted">' + (k.pending ? '<b style="color:var(--warn)">' + k.pending + ' siswa</b> masih menunggu nilai uraian' : 'Semua uraian sudah dinilai') + '</div></div><button class="btn sm" data-s="uraian">' + (k.pending ? 'Nilai uraian' : 'Tinjau') + '</button></div></div>';
     if (k.selesai) h += '<div class="card"><b>Masukkan ke Nilai &amp; Rapor</b><div class="muted" style="margin:3px 0 8px">Salin nilai siswa yang sudah selesai ke menu Nilai sebagai nilai ujian semester. Nilai lama di kolom itu akan diganti.</div><div class="row"><select id="nlKomp" style="width:auto"><option value="PAS">PAS (akhir semester)</option><option value="PTS">PTS (tengah semester)</option></select><button class="btn sm" data-s="keNilai">Salin nilai</button></div></div>';
-    h += '<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><b>Nilai siswa</b><span><button class="btn g sm" data-s="cetak">Cetak rekap</button> <button class="btn g sm" data-s="csv">Unduh CSV</button></span></div><div style="overflow-x:auto"><table><tr><th>Nama</th><th>Status</th><th>Nilai</th><th>Benar</th><th>Mnt</th><th></th></tr>';
+    h += '<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><b>Nilai siswa</b><span><button class="btn g sm" data-s="cetak">Cetak rekap</button> <button class="btn g sm" data-s="csv">Unduh CSV</button></span></div>' + Rekap.tombol('ujn', 'Simpan rekap (Excel) \u2014 untuk Drive', true) + '<div style="overflow-x:auto"><table><tr><th>Nama</th><th>Status</th><th>Nilai</th><th>Benar</th><th>Mnt</th><th></th></tr>';
     r.baris.forEach(function (b) {
       var st = b.status === 'selesai' ? (b.nilai === null ? 'Selesai<br><span class="muted">menunggu nilai uraian (' + b.pending + ')</span>' : 'Selesai') : b.status === 'berjalan' ? 'Mengerjakan<br><span class="muted">' + b.terjawab + '/' + u.jumlahSoal + ' soal &middot; sisa ' + b.sisaMenit + ' mnt</span>' : b.status === 'terkunci' ? 'Terkunci' : 'Belum';
       h += '<tr><td>' + esc(b.nama) + (b.pelanggaran ? ' <span class="muted">(keluar ' + b.pelanggaran + 'x)</span>' : '') + '</td><td>' + st + '</td><td><b style="color:' + (b.nilai === null ? 'inherit' : b.tuntas ? 'var(--ok)' : 'var(--bad)') + '">' + (b.nilai === null ? '-' : b.nilai) + '</b></td><td>' + (b.status === 'selesai' ? b.benar + '/' + b.total : '-') + '</td><td>' + (b.menit === null ? '-' : b.menit) + '</td><td>';
@@ -495,6 +496,13 @@ function semLabel(w) { var m = /^(\d{4})-(\d\d)/.exec(w || '') || (function () {
     an(); $('cAnalisis').onchange = an; $('cPrint').onclick = function () { window.print(); };
     $('cTutup').onclick = function () { el.className = ''; el.innerHTML = ''; };
   }
+  Rekap.sumber.ujn = function () {
+    var r = S.hasil; if (!r || !r.baris) return null; var uj = r.ujian || {};
+    var ST = { selesai: 'Selesai', berjalan: 'Mengerjakan', terkunci: 'Terkunci' };
+    return { nama: 'Nilai-' + (uj.judul || 'Ujian'), judul: 'Hasil ' + (uj.judul || 'Ujian'), sub: [uj.mapel, uj.kelas || '', uj.guruNama].filter(Boolean).join(' \u00B7 '),
+      kolom: ['No', 'Nama', 'Status', 'Nilai', 'Benar', 'Total soal', 'Menit', 'Keluar halaman'], lebar: [5, 32, 14, 8, 8, 10, 8, 14],
+      baris: r.baris.map(function (b, i) { return [i + 1, b.nama, ST[b.status] || 'Belum', b.nilai === null ? '' : b.nilai, b.benar === null ? '' : b.benar, b.total === null ? '' : b.total, b.menit === null ? '' : b.menit, b.pelanggaran || 0]; }) };
+  };
   function csv() {
     var r = S.hasil, rows = [['Nama', 'Status', 'Nilai', 'Benar', 'Total', 'Menit', 'Keluar halaman']];
     r.baris.forEach(function (b) { rows.push([b.nama, b.status, b.nilai === null ? '' : b.nilai, b.benar === null ? '' : b.benar, b.total === null ? '' : b.total, b.menit === null ? '' : b.menit, b.pelanggaran]); });
