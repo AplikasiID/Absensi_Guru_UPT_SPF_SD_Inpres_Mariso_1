@@ -209,7 +209,7 @@
       ['pa', 'Perangkat Ajar', 'laporan.html', 'A', 'Administrasi guru'], ['keg', 'Catatan Kegiatan', 'laporan.html#kegiatan', '', 'Administrasi guru'], ['std', '8 Standar', 'laporan.html#standar', '', 'Administrasi guru']
     ];
     var box = document.createElement('div'); box.id = 'dskMg'; box.className = 'dsk-mg';
-    var buka = ls('sm1_dsk_mg') !== '0';
+    var buka = false, tutupManual = false;  // Mengajar hanya terbuka di halaman Mengajar; tab lain menutupnya otomatis (seperti Admin)
     box.innerHTML = '<a class="dsk-mg-h" id="dskMgH" href="mengajar.html"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IK.mg + '</svg></span><span class="dsk-mg-t">Mengajar</span><i class="dsk-mg-c" id="dskMgC" role="button" aria-label="Buka atau tutup submenu">▾</i></a><div class="dsk-mg-s" id="dskMgS"></div>';
     var adm = $('navAdmin') || $('navAdminLink');
     if (adm && adm.parentNode === row) row.insertBefore(box, adm); else row.appendChild(box);
@@ -247,7 +247,8 @@
         a.classList.toggle('on', on); if (on) onMg = true;
       });
       H.href = href('mengajar.html'); H.classList.toggle('on', onMg);
-      var bukaIni = buka || onMg; box.classList.toggle('tutup', !bukaIni);
+      var halMg = /\/(mengajar|kelas|laporan|nilai|ujian)\.html/.test(location.pathname);
+      box.classList.toggle('tutup', !((halMg && !tutupManual) || buka));
     }
     function gerbang(e) {
       if (!document.body.classList.contains('gerbang')) return;
@@ -256,12 +257,13 @@
     }
     box.addEventListener('click', function (e) {
       var c = e.target.closest('#dskMgC');
-      if (c) { e.preventDefault(); buka = box.classList.contains('tutup'); lsSet('sm1_dsk_mg', buka ? '1' : '0'); box.classList.toggle('tutup', !buka); return; }
+      if (c) { e.preventDefault(); var tutupSkrg = box.classList.contains('tutup'); buka = tutupSkrg; tutupManual = !tutupSkrg; box.classList.toggle('tutup', !tutupSkrg); return; }
       var gh = e.target.closest('.dsk-mgg');
       if (gh) { var gn = gh.getAttribute('data-g'); tutupG[gn] = !tutupG[gn]; lsSet('sm1_dsk_mgg', JSON.stringify(tutupG)); gh.classList.toggle('tutup', !!tutupG[gn]); [].forEach.call(S.querySelectorAll('a.gi[data-g]'), function (x) { if (x.getAttribute('data-g') === gn) x.classList.toggle('gt', !!tutupG[gn]); }); return; }
       if (e.target.closest('a')) gerbang(e);
     }, true);
     gambar();
+    new MutationObserver(function () { if (document.body.classList.contains('mode-admin')) { buka = false; box.classList.add('tutup'); } }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     window.addEventListener('hashchange', gambar);
     var g = $('guruSelect'); if (g) g.addEventListener('change', function () { cekAkses(); gambar(); });
     function cekAkses() {
