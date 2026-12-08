@@ -635,7 +635,8 @@
     .rw-time .tj { display: inline-block; white-space: nowrap; }
     .rw-badge { flex: 0 0 auto; }
     @media (max-width: 350px) { .rw-time { font-size: 13px; } .rw { gap: 10px; padding: 12px 10px; } .rw-badge { padding: 5px 8px; } }
-  </style>
+  #rkRiw{margin:10px 14px 0}@media (min-width:1100px){#rkRiw{display:none}}
+</style>
 <style>
 .seg{display:flex;background:rgba(100,116,139,.16);border-radius:14px;padding:4px;margin:10px 0 4px}
 .seg a{flex:1;text-align:center;text-decoration:none;padding:9px 0;border-radius:11px;font-size:13.5px;font-weight:800;color:#5b6475}
@@ -661,6 +662,29 @@
 @media (prefers-reduced-motion: reduce) { .bnav .bn-row > *, .bnav .bn-row > * .ni svg, .bnav .bn-row > * .ni svg path { animation: none !important; transition: none !important; } }
 </style>
 <link rel="stylesheet" href="desktop.css">
+<style id="dskRiwCss">
+.dsk-side{display:none}
+@media (min-width:1100px){
+  #scrollArea{display:grid;grid-template-columns:340px minmax(0,1fr);column-gap:18px;align-items:start}
+  #scrollArea>.seg,#scrollArea>#syncInfo{grid-column:1 / -1}
+  #scrollArea>#content{grid-column:2;grid-row:3;max-width:none}
+  #scrollArea>.dsk-side{display:grid;gap:14px;grid-column:1;grid-row:3;position:sticky;top:12px}
+  .dk-card{background:var(--card,#fff);border:1px solid #e3e9f5;border-radius:18px;padding:18px;box-shadow:0 6px 18px rgba(20,33,61,.06);color:#14213D}
+  .dk-card h3{margin:0 0 10px;font-size:15px;font-weight:800}
+  .dk-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+  .dk-cal b{font-size:10.5px;color:#94a3b8;text-align:center;font-weight:800}
+  .dk-cal i{display:block}
+  .dk-cal span{aspect-ratio:1;border-radius:9px;display:grid;place-items:center;font-size:12.5px;font-weight:700;background:#f4f7fe;color:#64748b}
+  .k-hadir{background:#dcfce7!important;color:#15803d!important}.k-terlambat{background:#fef3c7!important;color:#b45309!important}
+  .k-izin{background:#dbeafe!important;color:#1d4ed8!important}.k-alpa{background:#fee2e2!important;color:#b91c1c!important}
+  .dk-cal .k-libur{background:#eef1f6!important;color:#b6bfce!important}
+  .dk-leg{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.dk-leg span{font-size:11px;font-weight:800;border-radius:8px;padding:3px 9px}
+  .dk-ex{display:flex;gap:8px}.dk-ex button{flex:1;border:1.5px solid #1d4ed8;background:transparent;color:#1d4ed8;font:800 13px inherit;font-family:inherit;border-radius:10px;padding:9px 12px;cursor:pointer}
+  .dk-ex button:hover{background:#1d4ed8;color:#fff}
+}
+@media (min-width:1100px) and (prefers-color-scheme:dark){.dk-card{background:#1c1c24;border-color:rgba(255,255,255,.1);color:#F2F2F7}.dk-cal span{background:#262633;color:#A8AFBF}.dk-cal .k-libur{background:#20202a!important;color:#555!important}}
+</style>
+<script src="rekap.js"></script>
 </head>
 <body>
   <div class="page-shell">
@@ -979,6 +1003,53 @@
     };
 
 
+    // ===== Panel samping khusus laptop (kalender bulan + unduh). Di HP disembunyikan oleh CSS. =====
+    function dskPanel() {
+      var sa = document.getElementById('scrollArea'), ct = document.getElementById('content'); if (!sa || !ct) return;
+      var box = document.getElementById('dskSide');
+      if (!box) { box = document.createElement('aside'); box.id = 'dskSide'; box.className = 'dsk-side'; sa.insertBefore(box, ct); }
+      var bln = document.getElementById('monthInput').value || (lastRows[0] && lastRows[0].tanggal.substring(0, 7)) || '';
+      if (!/^\d{4}-\d{2}$/.test(bln)) { box.innerHTML = ''; return; }
+      var y = +bln.substring(0, 4), m = +bln.substring(5, 7) - 1, peta = {};
+      (lastRows || []).forEach(function (r) { peta[r.tanggal] = rowCategory(r); });
+      var hari = new Date(y, m + 1, 0).getDate(), awal = (new Date(y, m, 1).getDay() + 6) % 7, sel = '';
+      ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].forEach(function (h) { sel += '<b>' + h + '</b>'; });
+      for (var i = 0; i < awal; i++) sel += '<i></i>';
+      for (var d = 1; d <= hari; d++) {
+        var iso = y + '-' + ('0' + (m + 1)).slice(-2) + '-' + ('0' + d).slice(-2), dw = new Date(y, m, d).getDay();
+        var c = peta[iso] || ((dw === 0 || dw === 6) ? 'libur' : '');
+        sel += '<span class="k-' + c + '">' + d + '</span>';
+      }
+      box.innerHTML = '<div class="dk-card"><h3>Kalender ' + MONTH_NAMES_ID[m] + ' ' + y + '</h3><div class="dk-cal">' + sel + '</div>' +
+        '<div class="dk-leg"><span class="k-hadir">Hadir</span><span class="k-terlambat">Terlambat</span><span class="k-izin">Izin</span><span class="k-alpa">Alpa</span></div></div>' +
+        '<div class="dk-card"><h3>Unduh</h3><div class="dk-ex"><button type="button" id="dkXls">Unduh Excel</button><button type="button" id="dkPdf">PDF</button></div></div>';
+    }
+    function dskData() {
+      var HP = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      return (lastRows || []).slice().sort(function (a, b) { return a.tanggal < b.tanggal ? -1 : 1; }).map(function (r) {
+        var d = new Date(r.tanggal + 'T00:00:00'), kosong = !r.ket && !r.jamMasuk && !r.jamKeluar;
+        return [r.tanggal, HP[d.getDay()], r.ket ? '-' : (r.jamMasuk ? jamPendek(r.jamMasuk) : '-'), r.ket ? '-' : (r.jamKeluar ? jamPendek(r.jamKeluar) : '-'), badgeLabel(r), r.ket ? 'Surat/keterangan admin' : (kosong ? 'Tidak absen masuk & pulang' : (formatShift(r.shift) ? 'Shift ' + formatShift(r.shift) : ''))];
+      });
+    }
+    function dskEkspor(jenis) {
+      var bln = document.getElementById('monthInput').value || '', rows = dskData(), kepala = ['Tanggal', 'Hari', 'Masuk', 'Pulang', 'Status', 'Keterangan'];
+      var nm = ''; try { nm = (document.querySelector('#guruRow') || {}).textContent.replace(/\s+/g, ' ').replace(/^\s*Guru\s*:\s*/i, '').trim(); if (nm === '-') nm = ''; } catch (e) { }
+      var judul = 'Riwayat Absen' + (nm ? ' - ' + nm : '') + ' - ' + bln;
+      if (jenis === 'xls') {
+        var q = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+        var csv = '\uFEFF' + [[judul], kepala].concat(rows).map(function (r) { return r.map(q).join(';'); }).join('\r\n');
+        var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+        a.download = judul.replace(/[^\w\- ]+/g, '').replace(/\s+/g, '_') + '.csv'; document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500); return;
+      }
+      var w = window.open('', '_blank'); if (!w) { alert('Pop-up diblokir browser. Izinkan pop-up untuk situs ini lalu coba lagi.'); return; }
+      w.document.write('<!doctype html><meta charset="utf-8"><title>' + escapeHtml(judul) + '</title><style>body{font:13px system-ui,sans-serif;margin:28px;color:#14213D}h1{font-size:18px;margin:0 0 12px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#eef2fb}</style><h1>' + escapeHtml(judul) + '</h1><table><thead><tr>' + kepala.map(function (k) { return '<th>' + k + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + escapeHtml(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>');
+      w.document.close(); setTimeout(function () { try { w.focus(); w.print(); } catch (e) { } }, 350);
+    }
+    document.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('#dkXls')) dskEkspor('xls');
+      else if (e.target.closest && e.target.closest('#dkPdf')) dskEkspor('pdf');
+    });
     function renderData(result) {
       var r = result.ringkasan;
       lastRows = result.rows;
@@ -993,6 +1064,20 @@
       document.getElementById('summaryGrid').innerHTML = summaryHtml;
 
       renderList();
+      try { dskPanel(); } catch (e) { }
+      try { rkPasang(); } catch (e) { }
+    }
+    // Tombol rekap untuk HP (di laptop sudah ada panel Unduh di samping)
+    function rkPasang() {
+      var sa = document.getElementById('scrollArea'), ct = document.getElementById('content'); if (!sa || !ct) return;
+      var b = document.getElementById('rkRiw');
+      if (!b) { b = document.createElement('div'); b.id = 'rkRiw'; sa.insertBefore(b, ct); b.innerHTML = Rekap.tombol('riw', 'Simpan rekap (Excel)'); }
+    }
+    Rekap.sumber.riw = function () {
+      var rows = dskData(); if (!rows.length) return null;
+      var bln = document.getElementById('monthInput').value || '', nm = '';
+      try { nm = (document.querySelector('#guruRow') || {}).textContent.replace(/\s+/g, ' ').replace(/^\s*Guru\s*:\s*/i, '').trim(); if (nm === '-') nm = ''; } catch (e) { }
+      return { nama: 'Riwayat-Absen' + (nm ? '-' + nm : '') + '-' + bln, judul: 'Riwayat Absen' + (nm ? ' - ' + nm : ''), sub: bln, kolom: ['Tanggal', 'Hari', 'Masuk', 'Pulang', 'Status', 'Keterangan'], lebar: [13, 11, 10, 10, 20, 34], baris: rows };
     }
 
     function sKelas(row) {
